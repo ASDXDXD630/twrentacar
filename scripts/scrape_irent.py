@@ -25,6 +25,14 @@ RELOCATION_KEYWORDS = (
     "調度", "場外", "路邊", "車旅", "嘟嘟房", "ViVi", "詮營", "應安", "便利付",
 )
 
+# 已知官方 App 撤站／停用／幽靈站點黑名單（LOCATION_Q 舊歷史資料庫遺留）
+DEFUNCT_STATION_IDS = {
+    5861,  # iRent臺北和平籃球館站（已於真實 App 撤站）
+}
+DEFUNCT_KEYWORDS = (
+    "和平籃球館",
+)
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15",
     "Accept": "application/json, text/javascript, */*; q=0.01",
@@ -127,9 +135,14 @@ def fetch_all_irent_stations() -> list[dict]:
             skipped += 1
             continue
 
+        station_id = s.get("STARFNBR")
+        if station_id in DEFUNCT_STATION_IDS or any(dk in name for dk in DEFUNCT_KEYWORDS):
+            print(f"  [過濾已撤站幽靈站點] {name} (ID: {station_id})")
+            skipped += 1
+            continue
+
         lat, lng = coords
         address = _clean_address(s.get("CITYADD", ""))
-        station_id = s.get("STARFNBR")
 
         name_lower = name.lower()
         is_reloc = any(kw.lower() in name_lower for kw in RELOCATION_KEYWORDS) or any(

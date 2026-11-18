@@ -2472,14 +2472,6 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_5861",
-    "name": "iRent臺北和平籃球館站",
-    "address": "台北市大安區臥龍里敦南街76巷28號地下",
-    "lat": 25.022532,
-    "lng": 121.545719,
-    "type": "roundtrip"
-  },
-  {
     "id": "irent_552",
     "name": "iRent-upark文昌場",
     "address": "台北市大安區文昌街42號旁空地",
