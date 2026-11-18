@@ -1,7 +1,9 @@
 """
-iRent 站點爬蟲 — 使用已發現的官方 API
-端點: POST EasyrentService2019/api/iRentWeb/LOCATION_Q
-無需 Playwright，直接呼叫即可取得全台灣所有 iRent 站點
+iRent 站點爬蟲 — 使用官方 API 彙整同站與隨還特約／合作停車場站點
+端點:
+  1. POST EasyrentService2019/api/iRentWeb/LOCATION_Q
+  2. POST EasyrentService2019/api/Exec/ParkingBrnhcdQ
+無需 Playwright，直接呼叫即可取得全台灣所有 iRent 站點並分類 type ("relocation" | "roundtrip")
 """
 import json
 import math
@@ -16,18 +18,93 @@ sys.stdout.reconfigure(encoding='utf-8')
 OUTPUT_FILE = Path(__file__).parent.parent / "data" / "irent_stations.json"
 
 API_URL = "https://www.irentcar.com.tw/EasyrentService2019/api/iRentWeb/LOCATION_Q"
+PARKING_API_URL = "https://www.irentcar.com.tw/EasyrentService2019/api/Exec/ParkingBrnhcdQ"
+
+RELOCATION_KEYWORDS = (
+    "Times", "Uspace", "USpace", "隨還", "隨租隨還", "特約",
+    "調度", "場外", "路邊", "車旅", "嘟嘟房", "ViVi", "詮營", "應安", "便利付",
+)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15",
     "Accept": "application/json, text/javascript, */*; q=0.01",
-    "Content-Type": "application/json",
+    "Content-Type": "application/json;charset=utf-8",
     "Referer": "https://www.irentcar.com.tw/",
     "Origin": "https://www.irentcar.com.tw",
 }
 
 
+def _clean_address(address: str) -> str:
+    """清理官方 API 中偶發重複的縣市行政區前綴（含「台/臺」混用）"""
+    addr = str(address or "").strip()
+    norm_addr = addr.replace("臺", "台")
+    m_dup = re.match(r"^(.{3,6})\1+", norm_addr)
+    if m_dup:
+        keep_len = len(m_dup.group(1))
+        addr = addr[:keep_len] + addr[m_dup.end():]
+    return addr
+
+
+def _parse_tw_coords(lng_raw, lat_raw) -> tuple[float, float] | None:
+    """解析並驗證台灣經緯度座標（修正 iRent API LAT=經度、LON=緯度 的命名反轉）"""
+    if not lat_raw or not lng_raw:
+        return None
+    try:
+        lat = float(lat_raw)
+        lng = float(lng_raw)
+    except (ValueError, TypeError):
+        return None
+
+    if not (21.5 <= lat <= 26.0 and 119.0 <= lng <= 122.5):
+        lat, lng = lng, lat
+        if not (21.5 <= lat <= 26.0 and 119.0 <= lng <= 122.5):
+            return None
+    return round(lat, 7), round(lng, 7)
+
+
+def _haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """計算兩經緯度間的球面距離（公尺）"""
+    r = 6371000.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlam = math.radians(lng2 - lng1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
+    return 2.0 * r * math.asin(math.sqrt(a))
+
+
+def fetch_parking_lots() -> list[dict]:
+    """呼叫 ParkingBrnhcdQ 取得官方 Hi PARKING 合作車牌辨識停車場清單"""
+    payload = json.dumps({"Token": ""}).encode("utf-8")
+    req = urllib.request.Request(PARKING_API_URL, data=payload, headers=HEADERS)
+
+    print(f"呼叫 iRent 合作停車場 API: {PARKING_API_URL}")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = json.loads(r.read().decode("utf-8"))
+
+    table1 = data.get("DATA", {}).get("Table1", [])
+    lots = []
+    for s in table1:
+        coords = _parse_tw_coords(s.get("LAT", ""), s.get("LON", ""))
+        name = str(s.get("STANAME", "")).strip()
+        if not coords or not name:
+            continue
+        code = str(s.get("STARFNBR", "")).strip()
+        addr = _clean_address(s.get("ADDRESS_CN") or f"{s.get('CITYNM', '')}{s.get('COUNTRYNM', '')}{s.get('STAADDR', '')}")
+        lots.append({
+            "code": code,
+            "name": name,
+            "address": addr,
+            "lat": coords[0],
+            "lng": coords[1],
+        })
+    print(f"Hi PARKING 合作停車場: {len(lots)} 筆")
+    return lots
+
+
 def fetch_all_irent_stations() -> list[dict]:
-    """直接呼叫 iRent 官方 API 取得全台灣所有站點"""
+    """呼叫 LOCATION_Q 與 ParkingBrnhcdQ 取得並分類全台灣 iRent 站點"""
+    parking_lots = fetch_parking_lots()
+
     # CITY="A" 代表全台灣
     payload = json.dumps({"CITY": "A", "SOURCE": "WEB"}).encode("utf-8")
     req = urllib.request.Request(API_URL, data=payload, headers=HEADERS)
@@ -44,51 +121,49 @@ def fetch_all_irent_stations() -> list[dict]:
     skipped = 0
 
     for s in table1:
-        try:
-            # 注意：iRent API 的 LAT 欄位實際上是「經度」，LON 是「緯度」（命名相反）
-            lng_raw = s.get("LAT", "")   # 欄位名叫 LAT，實際是 lng
-            lat_raw = s.get("LON", "")   # 欄位名叫 LON，實際是 lat
-
-            if not lat_raw or not lng_raw:
-                skipped += 1
-                continue
-
-            lat = float(lat_raw)
-            lng = float(lng_raw)
-
-            # 台灣座標範圍驗證
-            if not (21.5 <= lat <= 26.0 and 119.0 <= lng <= 122.5):
-                # 嘗試反轉
-                lat, lng = lng, lat
-                if not (21.5 <= lat <= 26.0 and 119.0 <= lng <= 122.5):
-                    skipped += 1
-                    continue
-
-            name = str(s.get("STANAME", "")).strip()
-            address = str(s.get("CITYADD", "")).strip()
-            # 清理官方 API 中偶發重複的縣市行政區前綴（含「台/臺」混用，例如「台東縣台東市臺東縣臺東市...」）
-            norm_addr = address.replace("臺", "台")
-            m_dup = re.match(r"^(.{3,6})\1+", norm_addr)
-            if m_dup:
-                keep_len = len(m_dup.group(1))
-                address = address[:keep_len] + address[m_dup.end():]
-            station_id = s.get("STARFNBR")
-
-            if not name:
-                skipped += 1
-                continue
-
-            stations.append({
-                "id": f"irent_{station_id}" if station_id else None,
-                "name": name,
-                "address": address,
-                "lat": round(lat, 7),
-                "lng": round(lng, 7)
-            })
-        except (ValueError, TypeError, KeyError):
+        coords = _parse_tw_coords(s.get("LAT", ""), s.get("LON", ""))
+        name = str(s.get("STANAME", "")).strip()
+        if not coords or not name:
             skipped += 1
+            continue
 
-    print(f"有效站點: {len(stations)}, 跳過: {skipped}")
+        lat, lng = coords
+        address = _clean_address(s.get("CITYADD", ""))
+        station_id = s.get("STARFNBR")
+
+        name_lower = name.lower()
+        is_reloc = any(kw.lower() in name_lower for kw in RELOCATION_KEYWORDS) or any(
+            _haversine_m(lat, lng, p["lat"], p["lng"]) < 120 for p in parking_lots
+        )
+
+        stations.append({
+            "id": f"irent_{station_id}" if station_id else None,
+            "name": name,
+            "address": address,
+            "lat": lat,
+            "lng": lng,
+            "type": "relocation" if is_reloc else "roundtrip",
+        })
+
+    # 併入獨立的 Hi PARKING 合作停車場（距離現有 LOCATION_Q 站點皆 >= 120 公尺）
+    pk_added = 0
+    for p in parking_lots:
+        if all(_haversine_m(p["lat"], p["lng"], s["lat"], s["lng"]) >= 120 for s in stations):
+            pk_name = p["name"] if p["name"].lower().startswith("irent") else f"iRent {p['name']}"
+            pk_code = p["code"] or f"{p['lat']}_{p['lng']}"
+            stations.append({
+                "id": f"irent_pk_{pk_code}",
+                "name": pk_name,
+                "address": p["address"],
+                "lat": p["lat"],
+                "lng": p["lng"],
+                "type": "relocation",
+            })
+            pk_added += 1
+
+    reloc_cnt = sum(1 for s in stations if s["type"] == "relocation")
+    rt_cnt = sum(1 for s in stations if s["type"] == "roundtrip")
+    print(f"有效站點: {len(stations)} (含獨立 Hi PARKING 併入 {pk_added} 筆; 隨還特約={reloc_cnt}, 同站={rt_cnt}), 跳過: {skipped}")
     return stations
 
 
