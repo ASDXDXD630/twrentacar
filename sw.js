@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261116"; // bumped: update latest stations (2026-11-14)
+const CACHE_NAME = "carsharing-map-20261118"; // bumped: update latest stations (2026-11-18)
 const STATIC_ASSETS = [
   "./",
   "./index.html",
