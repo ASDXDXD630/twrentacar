@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261118-v3"; // bumped: remove defunct iRent stations (e.g. 臺北和平籃球館)
+const CACHE_NAME = "carsharing-map-20261123-v3"; // bumped: remove defunct iRent stations (e.g. 臺北和平籃球館)
 const STATIC_ASSETS = [
   "./",
   "./index.html",

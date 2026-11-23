@@ -240,14 +240,6 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_1562",
-    "name": "iRent同安站(滿位請等待,無保留車位)",
-    "address": "台北市中正區同安街101巷與水源路交叉路口",
-    "lat": 25.020841,
-    "lng": 121.520791,
-    "type": "roundtrip"
-  },
-  {
     "id": "irent_1570",
     "name": "iRent台北耕莘文教院前停車場[如遇滿位，請耐心等候]",
     "address": "台北市中正區辛亥路一段22號對面[車牌辨識進出 停車場已滿請耐心等候入場]",
@@ -270,14 +262,6 @@
     "lat": 25.037197,
     "lng": 121.519695,
     "type": "roundtrip"
-  },
-  {
-    "id": "irent_4932",
-    "name": "iRent Times和平西路二段",
-    "address": "台北市中正區和平西路二段42號旁",
-    "lat": 25.02866,
-    "lng": 121.512591,
-    "type": "relocation"
   },
   {
     "id": "irent_3909",
@@ -320,11 +304,11 @@
     "type": "relocation"
   },
   {
-    "id": "irent_5900",
-    "name": "iRent御車坊中正臨沂站",
-    "address": "台北市中正區幸市里金山南路一段11號",
-    "lat": 25.041279,
-    "lng": 121.529632,
+    "id": "irent_1562",
+    "name": "iRent同安站(滿位請等待,無保留車位)",
+    "address": "台北市中正區同安街101巷與水源路交叉路口",
+    "lat": 25.020841,
+    "lng": 121.520791,
     "type": "roundtrip"
   },
   {
@@ -366,6 +350,14 @@
     "lat": 25.026237,
     "lng": 121.517026,
     "type": "roundtrip"
+  },
+  {
+    "id": "irent_4932",
+    "name": "iRent Times和平西路二段",
+    "address": "台北市中正區和平西路二段42號旁",
+    "lat": 25.02866,
+    "lng": 121.512591,
+    "type": "relocation"
   },
   {
     "id": "irent_5592",
@@ -3640,6 +3632,14 @@
     "type": "relocation"
   },
   {
+    "id": "irent_2432",
+    "name": "iRent五股凌雲路站",
+    "address": "新北市五股區凌雲路一段24號旁空地",
+    "lat": 25.100632,
+    "lng": 121.452434,
+    "type": "roundtrip"
+  },
+  {
     "id": "irent_2548",
     "name": "iRent五股新城六路站",
     "address": "新北市五股區新城六路153號旁空地",
@@ -3664,14 +3664,6 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2432",
-    "name": "iRent五股凌雲路站",
-    "address": "新北市五股區凌雲路一段24號旁空地",
-    "lat": 25.100632,
-    "lng": 121.452434,
-    "type": "roundtrip"
-  },
-  {
     "id": "irent_1151",
     "name": "iRent五股成泰路3站[固定車位63號65號；請確實停於車格內]",
     "address": "新北市五股區成泰路三段447號(對面停車場)[固定車位63號65號，違者停權]",
@@ -3688,11 +3680,27 @@
     "type": "roundtrip"
   },
   {
+    "id": "irent_5251",
+    "name": "iRent Times五股登林路2站",
+    "address": "新北市五股區登林路86號旁巷口內",
+    "lat": 25.069792,
+    "lng": 121.429205,
+    "type": "relocation"
+  },
+  {
     "id": "irent_5368",
     "name": "iRent五股水碓三路站[優先停1-5號車格，滿在停其他格]",
     "address": "新北市五股區水碓二路1號",
     "lat": 25.07084,
     "lng": 121.42983,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_3837",
+    "name": "iRent五股台64橋下站",
+    "address": "新北市五股區疏洪北路與成洲八路交界處",
+    "lat": 25.104895,
+    "lng": 121.453377,
     "type": "roundtrip"
   },
   {
@@ -3702,14 +3710,6 @@
     "lat": 25.092983,
     "lng": 121.446959,
     "type": "roundtrip"
-  },
-  {
-    "id": "irent_5251",
-    "name": "iRent Times五股登林路2站",
-    "address": "新北市五股區登林路86號旁巷口內",
-    "lat": 25.069792,
-    "lng": 121.429205,
-    "type": "relocation"
   },
   {
     "id": "irent_4511",
@@ -3726,14 +3726,6 @@
     "lat": 25.093271,
     "lng": 121.448019,
     "type": "relocation"
-  },
-  {
-    "id": "irent_3837",
-    "name": "iRent五股台64橋下站",
-    "address": "新北市五股區疏洪北路與成洲八路交界處",
-    "lat": 25.104895,
-    "lng": 121.453377,
-    "type": "roundtrip"
   },
   {
     "id": "irent_2538",
@@ -4857,7 +4849,7 @@
   },
   {
     "id": "irent_1895",
-    "name": "iRent三重文化南路站(面對停車場左邊最裡面非我方車位外都可停禁止亂丟垃圾帶寵物)",
+    "name": "iRent三重文化南路站",
     "address": "新北市三重區文化南路47巷12號",
     "lat": 25.061019,
     "lng": 121.499484,
@@ -7017,7 +7009,7 @@
   },
   {
     "id": "irent_4029",
-    "name": "iRent宏達板橋雙十站【限停85號格固定車位】【行人請由雙十路二段143號World G進入下樓梯",
+    "name": "iRent宏達板橋雙十站【限停B2-85號格固定車位】【行人請由雙十路二段143號World G進入",
     "address": "新北市板橋區雙十路二段143號",
     "lat": 25.028059,
     "lng": 121.474824,
@@ -13832,6 +13824,14 @@
     "type": "relocation"
   },
   {
+    "id": "irent_5769",
+    "name": "iRent西賢路站",
+    "address": "台南市中西區民權路四段252號",
+    "lat": 22.999217,
+    "lng": 120.178994,
+    "type": "roundtrip"
+  },
+  {
     "id": "irent_5485",
     "name": "iRent城市車旅忠義站",
     "address": "台南市中西區忠義路二段236號旁",
@@ -13853,46 +13853,6 @@
     "address": "台南市中西區友愛街7號立體停車場",
     "lat": 22.99129,
     "lng": 120.2059,
-    "type": "roundtrip"
-  },
-  {
-    "id": "irent_5725",
-    "name": "iRent台南建安街站",
-    "address": "台南市中西區建安街41號對面停車場",
-    "lat": 22.988717,
-    "lng": 120.195618,
-    "type": "relocation"
-  },
-  {
-    "id": "irent_6045",
-    "name": "iRent新市火車站",
-    "address": "台南市新市區延平街8號對面",
-    "lat": 23.068337,
-    "lng": 120.290729,
-    "type": "roundtrip"
-  },
-  {
-    "id": "irent_5690",
-    "name": "iRent台南新市寶雅站(固定車位)",
-    "address": "台南市新市區中正路57號(寶雅新市店)",
-    "lat": 23.07262,
-    "lng": 120.29141,
-    "type": "roundtrip"
-  },
-  {
-    "id": "irent_1987",
-    "name": "iRent台鐵南科站[東側停車場]",
-    "address": "台南市新市區大營里大營287-300號",
-    "lat": 23.1084,
-    "lng": 120.30287,
-    "type": "roundtrip"
-  },
-  {
-    "id": "irent_1998",
-    "name": "iRent台南新市富中街站",
-    "address": "台南市新市區富中街與民生路口(停車場)",
-    "lat": 23.08141,
-    "lng": 120.29031,
     "type": "roundtrip"
   },
   {
@@ -13928,19 +13888,19 @@
     "type": "relocation"
   },
   {
-    "id": "irent_1775",
-    "name": "iRent台南善化中山站",
-    "address": "台南市善化區中山路510號",
-    "lat": 22.132623,
-    "lng": 120.288997,
+    "id": "irent_6045",
+    "name": "iRent新市火車站",
+    "address": "台南市新市區延平街8號對面",
+    "lat": 23.068337,
+    "lng": 120.290729,
     "type": "roundtrip"
   },
   {
-    "id": "irent_1989",
-    "name": "iRent台南善化蓮潭南街站",
-    "address": "台南市善化區蓮潭南街136號旁空地(9號車位)",
-    "lat": 23.11238,
-    "lng": 120.3083,
+    "id": "irent_5690",
+    "name": "iRent台南新市寶雅站(固定車位)",
+    "address": "台南市新市區中正路57號(寶雅新市店)",
+    "lat": 23.07262,
+    "lng": 120.29141,
     "type": "roundtrip"
   },
   {
@@ -13976,20 +13936,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_1991",
-    "name": "iRent台南新營轉運站",
-    "address": "台南市新營區後火車站(?亭停車場)",
-    "lat": 23.306028,
-    "lng": 120.3236,
+    "id": "irent_1987",
+    "name": "iRent台鐵南科站[東側停車場]",
+    "address": "台南市新市區大營里大營287-300號",
+    "lat": 23.1084,
+    "lng": 120.30287,
     "type": "roundtrip"
   },
   {
-    "id": "irent_2685",
-    "name": "iRent ViVi park台南新營東站",
-    "address": "台南市新營區工業區34號",
-    "lat": 23.3057,
-    "lng": 120.323542,
-    "type": "relocation"
+    "id": "irent_1998",
+    "name": "iRent台南新市富中街站",
+    "address": "台南市新市區富中街與民生路口(停車場)",
+    "lat": 23.08141,
+    "lng": 120.29031,
+    "type": "roundtrip"
   },
   {
     "id": "irent_4075",
@@ -14024,19 +13984,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_5688",
-    "name": "iRent 城市車旅仁德展覽館站",
-    "address": "台南市仁德區正義二街31號",
-    "lat": 22.973739,
-    "lng": 120.253681,
-    "type": "relocation"
+    "id": "irent_1775",
+    "name": "iRent台南善化中山站",
+    "address": "台南市善化區中山路510號",
+    "lat": 22.132623,
+    "lng": 120.288997,
+    "type": "roundtrip"
   },
   {
-    "id": "irent_2257",
-    "name": "iRent台南麻豆興南站",
-    "address": "台南市麻豆區興南路189號",
-    "lat": 23.18335,
-    "lng": 120.25314,
+    "id": "irent_1989",
+    "name": "iRent台南善化蓮潭南街站",
+    "address": "台南市善化區蓮潭南街136號旁空地(9號車位)",
+    "lat": 23.11238,
+    "lng": 120.3083,
     "type": "roundtrip"
   },
   {
@@ -14072,20 +14032,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_4514",
-    "name": "iRent仁德行大二街站_請停後排第一格停車棚",
-    "address": "台南市仁德區行大二街46巷50號對面空地",
-    "lat": 22.916997,
-    "lng": 120.21572,
+    "id": "irent_1991",
+    "name": "iRent台南新營轉運站",
+    "address": "台南市新營區後火車站(?亭停車場)",
+    "lat": 23.306028,
+    "lng": 120.3236,
     "type": "roundtrip"
   },
   {
-    "id": "irent_4875",
-    "name": "iRent保學二站",
-    "address": "台南市仁德區南147鄉道126-128附近",
-    "lat": 22.919842,
-    "lng": 120.233891,
-    "type": "roundtrip"
+    "id": "irent_2685",
+    "name": "iRent ViVi park台南新營東站",
+    "address": "台南市新營區工業區34號",
+    "lat": 23.3057,
+    "lng": 120.323542,
+    "type": "relocation"
   },
   {
     "id": "irent_2792",
@@ -14120,20 +14080,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_4662",
-    "name": "iRent_小馬租車_台南高鐵",
-    "address": "台南市歸仁區武當路113號",
-    "lat": 22.924802,
-    "lng": 120.283913,
-    "type": "roundtrip"
+    "id": "irent_5688",
+    "name": "iRent 城市車旅仁德展覽館站",
+    "address": "台南市仁德區正義二街31號",
+    "lat": 22.973739,
+    "lng": 120.253681,
+    "type": "relocation"
   },
   {
-    "id": "irent_5538",
-    "name": "iRent_翔泰租車_HI PARKING高鐵台南站",
-    "address": "台南市歸仁區歸仁大道與號歸仁5路",
-    "lat": 22.929157,
-    "lng": 120.284805,
-    "type": "relocation"
+    "id": "irent_2257",
+    "name": "iRent台南麻豆興南站",
+    "address": "台南市麻豆區興南路189號",
+    "lat": 23.18335,
+    "lng": 120.25314,
+    "type": "roundtrip"
   },
   {
     "id": "irent_1548",
@@ -14168,19 +14128,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_5697",
-    "name": "iRent_翔泰租車_台南高鐵嘟嘟房2站",
-    "address": "台南市歸仁區711臺南市歸仁區歸仁大道100號",
-    "lat": 22.92342,
-    "lng": 120.285933,
-    "type": "relocation"
+    "id": "irent_4514",
+    "name": "iRent仁德行大二街站_請停後排第一格停車棚",
+    "address": "台南市仁德區行大二街46巷50號對面空地",
+    "lat": 22.916997,
+    "lng": 120.21572,
+    "type": "roundtrip"
   },
   {
-    "id": "irent_5755",
-    "name": "iRent台南高鐵五都三站",
-    "address": "台南市歸仁區武當路113號",
-    "lat": 22.924901,
-    "lng": 120.283703,
+    "id": "irent_4875",
+    "name": "iRent保學二站",
+    "address": "台南市仁德區南147鄉道126-128附近",
+    "lat": 22.919842,
+    "lng": 120.233891,
     "type": "roundtrip"
   },
   {
@@ -14216,20 +14176,20 @@
     "type": "relocation"
   },
   {
-    "id": "irent_827",
-    "name": "iRent台南高鐵P2二站",
-    "address": "台南市歸仁區歸仁大道100號",
-    "lat": 22.922721,
-    "lng": 120.286211,
+    "id": "irent_4662",
+    "name": "iRent_小馬租車_台南高鐵",
+    "address": "台南市歸仁區武當路113號",
+    "lat": 22.924802,
+    "lng": 120.283913,
     "type": "roundtrip"
   },
   {
-    "id": "irent_1404",
-    "name": "iRent萊爾富歸仁武東站",
-    "address": "台南市歸仁區中正南路三段242號",
-    "lat": 22.9124775,
-    "lng": 120.270455,
-    "type": "roundtrip"
+    "id": "irent_5538",
+    "name": "iRent_翔泰租車_HI PARKING高鐵台南站",
+    "address": "台南市歸仁區歸仁大道與號歸仁5路",
+    "lat": 22.929157,
+    "lng": 120.284805,
+    "type": "relocation"
   },
   {
     "id": "irent_1447",
@@ -14264,11 +14224,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_1716",
-    "name": "iRent台南永康星巴克站",
-    "address": "台南市永康區中正南路692巷13號",
-    "lat": 23.039314,
-    "lng": 120.236561,
+    "id": "irent_5697",
+    "name": "iRent_翔泰租車_台南高鐵嘟嘟房2站",
+    "address": "台南市歸仁區711臺南市歸仁區歸仁大道100號",
+    "lat": 22.92342,
+    "lng": 120.285933,
+    "type": "relocation"
+  },
+  {
+    "id": "irent_5755",
+    "name": "iRent台南高鐵五都三站",
+    "address": "台南市歸仁區武當路113號",
+    "lat": 22.924901,
+    "lng": 120.283703,
     "type": "roundtrip"
   },
   {
@@ -14296,14 +14264,6 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2111",
-    "name": "iRent台南永康竹林街站",
-    "address": "台南市永康區竹林街17巷16號(HOT保修廠)",
-    "lat": 23.040712,
-    "lng": 120.246653,
-    "type": "roundtrip"
-  },
-  {
     "id": "irent_262",
     "name": "iRent台南高鐵站",
     "address": "台南市歸仁區歸仁大道100號(無法進出場,請撥電話告知車牌06-6022162)(24小時無人據點)",
@@ -14312,11 +14272,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2244",
-    "name": "iRent台南永康三村一街二站",
-    "address": "台南市永康區三村一街138巷18弄10號12號",
-    "lat": 23.04343,
-    "lng": 120.239672,
+    "id": "irent_827",
+    "name": "iRent台南高鐵P2二站",
+    "address": "台南市歸仁區歸仁大道100號",
+    "lat": 22.922721,
+    "lng": 120.286211,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_1404",
+    "name": "iRent萊爾富歸仁武東站",
+    "address": "台南市歸仁區中正南路三段242號",
+    "lat": 22.9124775,
+    "lng": 120.270455,
     "type": "roundtrip"
   },
   {
@@ -14344,11 +14312,11 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2506",
-    "name": "iRent台南永康小橋公園站",
-    "address": "台南市永康區東橋三路與東橋八街交叉口",
-    "lat": 23.021183,
-    "lng": 120.233939,
+    "id": "irent_916",
+    "name": "iRent台南大灣站",
+    "address": "台南市永康區大灣路1102巷",
+    "lat": 22.998822,
+    "lng": 120.250705,
     "type": "roundtrip"
   },
   {
@@ -14360,11 +14328,11 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_4497",
-    "name": "iRent永康中華西街二站",
-    "address": "台南市永康區中華西街56號旁邊停車場",
-    "lat": 23.013805,
-    "lng": 120.227131,
+    "id": "irent_1716",
+    "name": "iRent台南永康星巴克站",
+    "address": "台南市永康區中正南路692巷13號",
+    "lat": 23.039314,
+    "lng": 120.236561,
     "type": "roundtrip"
   },
   {
@@ -14392,12 +14360,12 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_4897",
-    "name": "iRent台南大橋後站停車場",
-    "address": "台南市永康區中華路912巷iRent台南永康大橋站旁",
-    "lat": 23.020934,
-    "lng": 120.224451,
-    "type": "relocation"
+    "id": "irent_2111",
+    "name": "iRent台南永康竹林街站",
+    "address": "台南市永康區竹林街17巷16號(HOT保修廠)",
+    "lat": 23.040712,
+    "lng": 120.246653,
+    "type": "roundtrip"
   },
   {
     "id": "irent_2235",
@@ -14408,11 +14376,11 @@
     "type": "relocation"
   },
   {
-    "id": "irent_4103",
-    "name": "iRent永康新中街站",
-    "address": "台南市永康區新中街337號對面停車場(專屬車格 34與35號)",
-    "lat": 23.0411,
-    "lng": 120.24393,
+    "id": "irent_2244",
+    "name": "iRent台南永康三村一街二站",
+    "address": "台南市永康區三村一街138巷18弄10號12號",
+    "lat": 23.04343,
+    "lng": 120.239672,
     "type": "roundtrip"
   },
   {
@@ -14440,11 +14408,11 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_5212",
-    "name": "iRent永康新行街站",
-    "address": "台南市永康區新行街4巷5號對面(停車場)",
-    "lat": 23.0385,
-    "lng": 120.24131,
+    "id": "irent_2506",
+    "name": "iRent台南永康小橋公園站",
+    "address": "台南市永康區東橋三路與東橋八街交叉口",
+    "lat": 23.021183,
+    "lng": 120.233939,
     "type": "roundtrip"
   },
   {
@@ -14456,19 +14424,11 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_916",
-    "name": "iRent台南大灣站",
-    "address": "台南市永康區大灣路1102巷",
-    "lat": 22.998822,
-    "lng": 120.250705,
-    "type": "roundtrip"
-  },
-  {
-    "id": "irent_6085",
-    "name": "iRent台南東橋一路站",
-    "address": "台南市永康區大橋里大橋一街247巷128號",
-    "lat": 23.023315,
-    "lng": 120.230242,
+    "id": "irent_4497",
+    "name": "iRent永康中華西街二站",
+    "address": "台南市永康區中華西街56號旁邊停車場",
+    "lat": 23.013805,
+    "lng": 120.227131,
     "type": "roundtrip"
   },
   {
@@ -14496,6 +14456,14 @@
     "type": "roundtrip"
   },
   {
+    "id": "irent_4897",
+    "name": "iRent台南大橋後站停車場",
+    "address": "台南市永康區中華路912巷iRent台南永康大橋站旁",
+    "lat": 23.020934,
+    "lng": 120.224451,
+    "type": "relocation"
+  },
+  {
     "id": "irent_4017",
     "name": "iRent台南永康中華第二停車場",
     "address": "台南市永康區中華路575號旁",
@@ -14504,28 +14472,20 @@
     "type": "relocation"
   },
   {
-    "id": "irent_5401",
-    "name": "iRent台南海佃國小站",
-    "address": "台南市安南區安富街33號旁(?亭停車)",
-    "lat": 23.02769,
-    "lng": 120.20062,
+    "id": "irent_4103",
+    "name": "iRent永康新中街站",
+    "address": "台南市永康區新中街337號對面停車場(專屬車格 34與35號)",
+    "lat": 23.0411,
+    "lng": 120.24393,
     "type": "roundtrip"
   },
   {
-    "id": "irent_192",
-    "name": "iRent台南中正",
-    "address": "台南市永康區中正南路380號(近正南二街口)(iRent無人短租站)",
-    "lat": 23.033754,
-    "lng": 120.229224,
+    "id": "irent_4238",
+    "name": "iRent永康中正路站",
+    "address": "台南市永康區中正路970巷9號2-4F(嘟嘟房停車)",
+    "lat": 23.04095,
+    "lng": 120.23851,
     "type": "roundtrip"
-  },
-  {
-    "id": "irent_4207",
-    "name": "iRent台南和雲中華路停車場",
-    "address": "台南市永康區中華路143號",
-    "lat": 23.002667,
-    "lng": 120.235079,
-    "type": "relocation"
   },
   {
     "id": "irent_862",
@@ -14550,6 +14510,86 @@
     "lat": 23.011569,
     "lng": 120.262891,
     "type": "roundtrip"
+  },
+  {
+    "id": "irent_5212",
+    "name": "iRent永康新行街站",
+    "address": "台南市永康區新行街4巷5號對面(停車場)",
+    "lat": 23.0385,
+    "lng": 120.24131,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_6085",
+    "name": "iRent台南東橋一路站",
+    "address": "台南市永康區大橋里大橋一街247巷128號",
+    "lat": 23.023315,
+    "lng": 120.230242,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_5892",
+    "name": "iRent Times怡安路二段",
+    "address": "台南市安南區怡安路二段545巷10號對面",
+    "lat": 23.044045,
+    "lng": 120.195258,
+    "type": "relocation"
+  },
+  {
+    "id": "irent_5148",
+    "name": "iRent台南安南區育安站",
+    "address": "台南市安南區育安街298號對面(免費路外停車場)",
+    "lat": 23.05197,
+    "lng": 120.21527,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_5401",
+    "name": "iRent台南海佃國小站",
+    "address": "台南市安南區安富街33號旁(?亭停車)",
+    "lat": 23.02769,
+    "lng": 120.20062,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_6119",
+    "name": "iRent 安南區梅花一路站",
+    "address": "台南市安南區梅花里安中路一段557巷25號旁",
+    "lat": 23.039272,
+    "lng": 120.199838,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_192",
+    "name": "iRent台南中正",
+    "address": "台南市永康區中正南路380號(近正南二街口)(iRent無人短租站)",
+    "lat": 23.033754,
+    "lng": 120.229224,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_4207",
+    "name": "iRent台南和雲中華路停車場",
+    "address": "台南市永康區中華路143號",
+    "lat": 23.002667,
+    "lng": 120.235079,
+    "type": "relocation"
+  },
+  {
+    "id": "irent_2710",
+    "name": "iRent台南永華國平星巴克站",
+    "address": "台南市安平區國平路210號對面(停車場)",
+    "lat": 22.990654,
+    "lng": 120.170777,
+    "type": "roundtrip"
+  },
+  {
+    "id": "irent_4282",
+    "name": "iRent城市車旅安南醫院站",
+    "address": "台南市安南區長和路二段66號(對面空地停車場)",
+    "lat": 23.067661,
+    "lng": 120.223325,
+    "type": "relocation"
   },
   {
     "id": "irent_919",
@@ -14584,19 +14624,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_5892",
-    "name": "iRent Times怡安路二段",
-    "address": "台南市安南區怡安路二段545巷10號對面",
-    "lat": 23.044045,
-    "lng": 120.195258,
-    "type": "relocation"
+    "id": "irent_5768",
+    "name": "iRent慶平路站",
+    "address": "台南市安平區慶平路485號旁",
+    "lat": 22.996957,
+    "lng": 120.173291,
+    "type": "roundtrip"
   },
   {
-    "id": "irent_5148",
-    "name": "iRent台南安南區育安站",
-    "address": "台南市安南區育安街298號對面(免費路外停車場)",
-    "lat": 23.05197,
-    "lng": 120.21527,
+    "id": "irent_2347",
+    "name": "iRent台南育平九街站",
+    "address": "台南市安平區育平九街126號",
+    "lat": 22.99545,
+    "lng": 120.17256,
     "type": "roundtrip"
   },
   {
@@ -14632,20 +14672,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2710",
-    "name": "iRent台南永華國平星巴克站",
-    "address": "台南市安平區國平路210號對面(停車場)",
-    "lat": 22.990654,
-    "lng": 120.170777,
+    "id": "irent_2175",
+    "name": "iRent台南安平國平站",
+    "address": "台南市安平區國平路552巷27號旁",
+    "lat": 22.99671,
+    "lng": 120.17259,
     "type": "roundtrip"
   },
   {
-    "id": "irent_4282",
-    "name": "iRent城市車旅安南醫院站",
-    "address": "台南市安南區長和路二段66號(對面空地停車場)",
-    "lat": 23.067661,
-    "lng": 120.223325,
-    "type": "relocation"
+    "id": "irent_2245",
+    "name": "iRent台南安平育平四街站",
+    "address": "台南市安平區育平四街2號對面停車場",
+    "lat": 22.98971,
+    "lng": 120.16992,
+    "type": "roundtrip"
   },
   {
     "id": "irent_2790",
@@ -14680,19 +14720,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_5768",
-    "name": "iRent慶平路站",
-    "address": "台南市安平區慶平路485號旁",
-    "lat": 22.996957,
-    "lng": 120.173291,
+    "id": "irent_2105",
+    "name": "iRent台南長北站",
+    "address": "台南市北區北華街202巷旁轉角空地",
+    "lat": 23.00124,
+    "lng": 120.20416,
     "type": "roundtrip"
   },
   {
-    "id": "irent_2347",
-    "name": "iRent台南育平九街站",
-    "address": "台南市安平區育平九街126號",
-    "lat": 22.99545,
-    "lng": 120.17256,
+    "id": "irent_2148",
+    "name": "iRent台南小北星巴克站",
+    "address": "台南市北區西門路四段341巷16號對面(停車場)",
+    "lat": 23.015678,
+    "lng": 120.209645,
     "type": "roundtrip"
   },
   {
@@ -14728,20 +14768,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2175",
-    "name": "iRent台南安平國平站",
-    "address": "台南市安平區國平路552巷27號旁",
-    "lat": 22.99671,
-    "lng": 120.17259,
+    "id": "irent_4474",
+    "name": "iRent台南賢北街站",
+    "address": "台南市北區賢北街108號",
+    "lat": 23.00882,
+    "lng": 120.18315,
     "type": "roundtrip"
   },
   {
-    "id": "irent_2245",
-    "name": "iRent台南安平育平四街站",
-    "address": "台南市安平區育平四街2號對面停車場",
-    "lat": 22.98971,
-    "lng": 120.16992,
-    "type": "roundtrip"
+    "id": "irent_4871",
+    "name": "iRent城市車旅北安停車場",
+    "address": "台南市北區北安路一段145-2號",
+    "lat": 23.017129,
+    "lng": 120.209023,
+    "type": "relocation"
   },
   {
     "id": "irent_1626",
@@ -14776,19 +14816,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2105",
-    "name": "iRent台南長北站",
-    "address": "台南市北區北華街202巷旁轉角空地",
-    "lat": 23.00124,
-    "lng": 120.20416,
+    "id": "irent_5844",
+    "name": "iRent台南立賢站",
+    "address": "台南市北區立賢路一段與號立賢路一段650巷交叉口",
+    "lat": 23.009657,
+    "lng": 120.202847,
     "type": "roundtrip"
   },
   {
-    "id": "irent_2148",
-    "name": "iRent台南小北星巴克站",
-    "address": "台南市北區西門路四段341巷16號對面(停車場)",
-    "lat": 23.015678,
-    "lng": 120.209645,
+    "id": "irent_6047",
+    "name": "iRent台南前鋒站",
+    "address": "台南市北區前鋒路255號旁",
+    "lat": 23.00227,
+    "lng": 120.21446,
     "type": "roundtrip"
   },
   {
@@ -14824,20 +14864,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_4474",
-    "name": "iRent台南賢北街站",
-    "address": "台南市北區賢北街108號",
-    "lat": 23.00882,
-    "lng": 120.18315,
+    "id": "irent_1455",
+    "name": "iRent台南成大城站",
+    "address": "台南市北區開元路485巷內(開元段588-35、588-78地號)",
+    "lat": 23.010772,
+    "lng": 120.22423,
     "type": "roundtrip"
   },
   {
-    "id": "irent_4871",
-    "name": "iRent城市車旅北安停車場",
-    "address": "台南市北區北安路一段145-2號",
-    "lat": 23.017129,
-    "lng": 120.209023,
-    "type": "relocation"
+    "id": "irent_1600",
+    "name": "iRent台南成大城二站",
+    "address": "台南市北區開元路357巷20號旁空地",
+    "lat": 23.009541,
+    "lng": 120.222469,
+    "type": "roundtrip"
   },
   {
     "id": "irent_2796",
@@ -14872,19 +14912,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_5844",
-    "name": "iRent台南立賢站",
-    "address": "台南市北區立賢路一段與號立賢路一段650巷交叉口",
-    "lat": 23.009657,
-    "lng": 120.202847,
+    "id": "irent_2667",
+    "name": "iRent台南建業站",
+    "address": "台南市南區建業街58號",
+    "lat": 22.988257,
+    "lng": 120.205462,
     "type": "roundtrip"
   },
   {
-    "id": "irent_6047",
-    "name": "iRent台南前鋒站",
-    "address": "台南市北區前鋒路255號旁",
-    "lat": 23.00227,
-    "lng": 120.21446,
+    "id": "irent_3893",
+    "name": "iRent台南鹽埕天后宮站",
+    "address": "台南市南區金華路一段412號湯姆熊對面停車場",
+    "lat": 22.97135,
+    "lng": 120.19077,
     "type": "roundtrip"
   },
   {
@@ -14920,20 +14960,20 @@
     "type": "relocation"
   },
   {
-    "id": "irent_1455",
-    "name": "iRent台南成大城站",
-    "address": "台南市北區開元路485巷內(開元段588-35、588-78地號)",
-    "lat": 23.010772,
-    "lng": 120.22423,
+    "id": "irent_4677",
+    "name": "iRent悠勢健康站",
+    "address": "台南市南區健康路二段236號(中國信託旁",
+    "lat": 22.98157,
+    "lng": 120.190908,
     "type": "roundtrip"
   },
   {
-    "id": "irent_1600",
-    "name": "iRent台南成大城二站",
-    "address": "台南市北區開元路357巷20號旁空地",
-    "lat": 23.009541,
-    "lng": 120.222469,
-    "type": "roundtrip"
+    "id": "irent_5696",
+    "name": "iRent台南TIMES大同路站",
+    "address": "台南市南區大同路二段496號",
+    "lat": 22.972712,
+    "lng": 120.214602,
+    "type": "relocation"
   },
   {
     "id": "irent_2160",
@@ -14968,19 +15008,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2667",
-    "name": "iRent台南建業站",
-    "address": "台南市南區建業街58號",
-    "lat": 22.988257,
-    "lng": 120.205462,
+    "id": "irent_1375",
+    "name": "iRent台南文南站",
+    "address": "台南市南區文南路238號(?亭停?場)",
+    "lat": 22.985364,
+    "lng": 120.190056,
     "type": "roundtrip"
   },
   {
-    "id": "irent_3893",
-    "name": "iRent台南鹽埕天后宮站",
-    "address": "台南市南區金華路一段412號湯姆熊對面停車場",
-    "lat": 22.97135,
-    "lng": 120.19077,
+    "id": "irent_1627",
+    "name": "iRent台南家齊女中站",
+    "address": "台南市南區健康路一段367號",
+    "lat": 22.981537,
+    "lng": 120.199965,
     "type": "roundtrip"
   },
   {
@@ -15016,20 +15056,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_4677",
-    "name": "iRent悠勢健康站",
-    "address": "台南市南區健康路二段236號(中國信託旁",
-    "lat": 22.98157,
-    "lng": 120.190908,
-    "type": "roundtrip"
+    "id": "irent_1504",
+    "name": "iRent路邊租還[機車]_台南",
+    "address": "台南市東區前鋒路210號",
+    "lat": 22.997168,
+    "lng": 120.210454,
+    "type": "relocation"
   },
   {
-    "id": "irent_5696",
-    "name": "iRent台南TIMES大同路站",
-    "address": "台南市南區大同路二段496號",
-    "lat": 22.972712,
-    "lng": 120.214602,
-    "type": "relocation"
+    "id": "irent_1931",
+    "name": "iRent台南東區裕義站",
+    "address": "台南市東區裕義路300號旁停車場",
+    "lat": 22.983013,
+    "lng": 120.247722,
+    "type": "roundtrip"
   },
   {
     "id": "irent_2258",
@@ -15064,19 +15104,19 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_1375",
-    "name": "iRent台南文南站",
-    "address": "台南市南區文南路238號(?亭停?場)",
-    "lat": 22.985364,
-    "lng": 120.190056,
+    "id": "irent_2378",
+    "name": "iRent東門路二段",
+    "address": "台南市東區東門路二段95號",
+    "lat": 22.985979,
+    "lng": 120.221441,
     "type": "roundtrip"
   },
   {
-    "id": "irent_1627",
-    "name": "iRent台南家齊女中站",
-    "address": "台南市南區健康路一段367號",
-    "lat": 22.981537,
-    "lng": 120.199965,
+    "id": "irent_2464",
+    "name": "iRent台南龍山里站",
+    "address": "台南市東區東門路二段158巷78號",
+    "lat": 22.98424,
+    "lng": 120.22013,
     "type": "roundtrip"
   },
   {
@@ -15112,20 +15152,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_1504",
-    "name": "iRent路邊租還[機車]_台南",
-    "address": "台南市東區前鋒路210號",
-    "lat": 22.997168,
-    "lng": 120.210454,
-    "type": "relocation"
+    "id": "irent_2752",
+    "name": "iRent_小馬租車_東區莊敬站",
+    "address": "台南市東區莊敬路211號",
+    "lat": 22.997198,
+    "lng": 120.232976,
+    "type": "roundtrip"
   },
   {
-    "id": "irent_1931",
-    "name": "iRent台南東區裕義站",
-    "address": "台南市東區裕義路300號旁停車場",
-    "lat": 22.983013,
-    "lng": 120.247722,
-    "type": "roundtrip"
+    "id": "irent_4091",
+    "name": "iRent Times東區生產路(票卡進出勿抽取機台票卡)",
+    "address": "台南市東區生產路614號旁",
+    "lat": 22.965838,
+    "lng": 120.231508,
+    "type": "relocation"
   },
   {
     "id": "irent_5869",
@@ -15160,19 +15200,19 @@
     "type": "relocation"
   },
   {
-    "id": "irent_2378",
-    "name": "iRent東門路二段",
-    "address": "台南市東區東門路二段95號",
-    "lat": 22.985979,
-    "lng": 120.221441,
-    "type": "roundtrip"
+    "id": "irent_5931",
+    "name": "iRent嘟嘟房-崇善十六街",
+    "address": "台南市東區崇善十六街55號旁空地(嘟嘟房停車)",
+    "lat": 22.963128,
+    "lng": 120.23447,
+    "type": "relocation"
   },
   {
-    "id": "irent_2464",
-    "name": "iRent台南龍山里站",
-    "address": "台南市東區東門路二段158巷78號",
-    "lat": 22.98424,
-    "lng": 120.22013,
+    "id": "irent_5006",
+    "name": "iRent台南裕平路站",
+    "address": "台南市東區裕平路122號對面(國雲停車)",
+    "lat": 22.9851,
+    "lng": 120.24102,
     "type": "roundtrip"
   },
   {
@@ -15208,28 +15248,28 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2752",
-    "name": "iRent_小馬租車_東區莊敬站",
-    "address": "台南市東區莊敬路211號",
-    "lat": 22.997198,
-    "lng": 120.232976,
+    "id": "irent_6078",
+    "name": "iRent台南文化中心站",
+    "address": "台南市東區中華東路三段380巷45弄",
+    "lat": 22.974382,
+    "lng": 120.21992,
     "type": "roundtrip"
   },
   {
-    "id": "irent_4091",
-    "name": "iRent Times東區生產路(票卡進出勿抽取機台票卡)",
-    "address": "台南市東區生產路614號旁",
-    "lat": 22.965838,
-    "lng": 120.231508,
-    "type": "relocation"
+    "id": "irent_6117",
+    "name": "iRent東門路二站",
+    "address": "台南市東區東門路三段11巷",
+    "lat": 22.982149,
+    "lng": 120.230532,
+    "type": "roundtrip"
   },
   {
-    "id": "irent_5487",
-    "name": "iRent Times崇德六街",
-    "address": "台南市東區崇德六街34號旁",
-    "lat": 22.975417,
-    "lng": 120.227259,
-    "type": "relocation"
+    "id": "irent_6120",
+    "name": "iRent台南瑞吉街站",
+    "address": "台南市東區建東街204號",
+    "lat": 22.991068,
+    "lng": 120.238747,
+    "type": "roundtrip"
   },
   {
     "id": "irent_5886",
@@ -15256,20 +15296,20 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_5931",
-    "name": "iRent嘟嘟房-崇善十六街",
-    "address": "台南市東區崇善十六街55號旁空地(嘟嘟房停車)",
-    "lat": 22.963128,
-    "lng": 120.23447,
-    "type": "relocation"
+    "id": "irent_917",
+    "name": "iRent崇明國中站",
+    "address": "台南市東區崇明國中南側",
+    "lat": 22.968743,
+    "lng": 120.225478,
+    "type": "roundtrip"
   },
   {
-    "id": "irent_5006",
-    "name": "iRent台南裕平路站",
-    "address": "台南市東區裕平路122號對面(國雲停車)",
-    "lat": 22.9851,
-    "lng": 120.24102,
-    "type": "roundtrip"
+    "id": "irent_5487",
+    "name": "iRent Times崇德六街",
+    "address": "台南市東區崇德六街34號旁",
+    "lat": 22.975417,
+    "lng": 120.227259,
+    "type": "relocation"
   },
   {
     "id": "irent_5492",
@@ -15304,19 +15344,11 @@
     "type": "relocation"
   },
   {
-    "id": "irent_6078",
-    "name": "iRent台南文化中心站",
-    "address": "台南市東區中華東路三段380巷45弄",
-    "lat": 22.974382,
-    "lng": 120.21992,
-    "type": "roundtrip"
-  },
-  {
-    "id": "irent_6117",
-    "name": "iRent東門路二站",
-    "address": "台南市東區東門路三段11巷",
-    "lat": 22.982149,
-    "lng": 120.230532,
+    "id": "irent_1771",
+    "name": "iRent台南萬昌站",
+    "address": "台南市中西區萬昌街青年路226巷6弄路口(城市車旅)",
+    "lat": 22.992027,
+    "lng": 120.210486,
     "type": "roundtrip"
   },
   {
@@ -15360,19 +15392,11 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_917",
-    "name": "iRent崇明國中站",
-    "address": "台南市東區崇明國中南側",
-    "lat": 22.968743,
-    "lng": 120.225478,
-    "type": "roundtrip"
-  },
-  {
-    "id": "irent_2557",
-    "name": "iRent台南西門站",
-    "address": "台南市中西區西門路一段747巷14號旁停車場(8號車格)",
-    "lat": 22.98977,
-    "lng": 120.19708,
+    "id": "irent_2534",
+    "name": "iRent台南南門路231巷站",
+    "address": "台南市中西區南門路231巷13號旁空地(近慶中街轉角處)",
+    "lat": 22.983459,
+    "lng": 120.205257,
     "type": "roundtrip"
   },
   {
@@ -15392,6 +15416,14 @@
     "type": "roundtrip"
   },
   {
+    "id": "irent_2147",
+    "name": "iRent台南五妃廟站",
+    "address": "台南市中西區郡王里南門路237巷6號對面停車場",
+    "lat": 22.983153,
+    "lng": 120.204778,
+    "type": "roundtrip"
+  },
+  {
     "id": "irent_2265",
     "name": "iRent台南康樂街站",
     "address": "台南市中西區五條港段265地號對面",
@@ -15408,11 +15440,11 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_1771",
-    "name": "iRent台南萬昌站",
-    "address": "台南市中西區萬昌街青年路226巷6弄路口(城市車旅)",
-    "lat": 22.992027,
-    "lng": 120.210486,
+    "id": "irent_2566",
+    "name": "iRent台南五妃街北側站",
+    "address": "台南市中西區五妃街60-64號旁(近府連路交叉口)",
+    "lat": 22.982577,
+    "lng": 120.209152,
     "type": "roundtrip"
   },
   {
@@ -15456,20 +15488,12 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2534",
-    "name": "iRent台南南門路231巷站",
-    "address": "台南市中西區南門路231巷13號旁空地(近慶中街轉角處)",
-    "lat": 22.983459,
-    "lng": 120.205257,
-    "type": "roundtrip"
-  },
-  {
-    "id": "irent_5769",
-    "name": "iRent西賢路站",
-    "address": "台南市中西區民權路四段252號",
-    "lat": 22.999217,
-    "lng": 120.178994,
-    "type": "roundtrip"
+    "id": "irent_5725",
+    "name": "iRent台南建安街站",
+    "address": "台南市中西區建安街41號對面停車場",
+    "lat": 22.988717,
+    "lng": 120.195618,
+    "type": "relocation"
   },
   {
     "id": "irent_3889",
@@ -15504,11 +15528,11 @@
     "type": "roundtrip"
   },
   {
-    "id": "irent_2566",
-    "name": "iRent台南五妃街北側站",
-    "address": "台南市中西區五妃街60-64號旁(近府連路交叉口)",
-    "lat": 22.982577,
-    "lng": 120.209152,
+    "id": "irent_2557",
+    "name": "iRent台南西門站",
+    "address": "台南市中西區西門路一段747巷14號旁停車場(8號車格)",
+    "lat": 22.98977,
+    "lng": 120.19708,
     "type": "roundtrip"
   },
   {
@@ -18325,14 +18349,6 @@
     "address": "台南市善化區西拉雅大道橋下與善新西路旁(善化段2195-22號)",
     "lat": 23.1079308,
     "lng": 120.3016137,
-    "type": "relocation"
-  },
-  {
-    "id": "irent_pk_VGM",
-    "name": "iRent 高雄青年仁義停車場",
-    "address": "高雄市苓雅區青年二路11號",
-    "lat": 22.6196399,
-    "lng": 120.3014776,
     "type": "relocation"
   },
   {
