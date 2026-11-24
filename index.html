@@ -101,28 +101,18 @@
             <span class="custom-checkbox">
               <i class="fa-solid fa-check"></i>
             </span>
-            <span class="brand-name">格上 GoSmart</span>
+            <span class="brand-name">格上 GoSmart（暫無共享車點位）</span>
             <span class="dot-badge gosmart-color"></span>
           </label>
 
-          <!-- iRent Relocation Toggle -->
+          <!-- iRent Toggle -->
           <label class="brand-toggle irent-toggle">
             <input type="checkbox" id="toggle-irent" checked>
             <span class="custom-checkbox">
               <i class="fa-solid fa-check"></i>
             </span>
-            <span class="brand-name">和雲 iRent (隨還特約場)</span>
+            <span class="brand-name">和雲 iRent（官網據點）</span>
             <span class="dot-badge irent-color"></span>
-          </label>
-
-          <!-- iRent Roundtrip Toggle -->
-          <label class="brand-toggle irent-rt-toggle">
-            <input type="checkbox" id="toggle-irent-roundtrip" checked>
-            <span class="custom-checkbox">
-              <i class="fa-solid fa-check"></i>
-            </span>
-            <span class="brand-name">和雲 iRent (同站租還站)</span>
-            <span class="dot-badge irent-rt-color"></span>
           </label>
 
           <!-- Nearby Junctions Toggle -->
@@ -134,6 +124,15 @@
             <span class="brand-name" style="color: var(--color-nearby); font-weight: 600;"><i class="fa-solid fa-circle-nodes" style="margin-right: 4px;"></i>200m 他牌交會點</span>
             <span class="dot-badge nearby-color"></span>
           </label>
+        </div>
+
+        <div class="data-source-note">
+          <p><i class="fa-solid fa-circle-info"></i> <strong>資料口徑說明</strong></p>
+          <ul>
+            <li><strong>URiDE：</strong>同步官網最新恣意租還公開 API</li>
+            <li><strong>iRent：</strong>來源為和雲官網汽車據點清單，實際可借車格請以 App 為準</li>
+            <li><strong>GoSmart：</strong>已移除非共享車門市與舊手動點，待補入共享車來源</li>
+          </ul>
         </div>
       </section>
 

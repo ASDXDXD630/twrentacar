@@ -1,14 +1,14 @@
 """
-iRent 站點爬蟲 — 使用官方 API 彙整同站與隨還特約／合作停車場站點
-端點:
-  1. POST EasyrentService2019/api/iRentWeb/LOCATION_Q
-  2. POST EasyrentService2019/api/Exec/ParkingBrnhcdQ
-無需 Playwright，直接呼叫即可取得全台灣所有 iRent 站點並分類 type ("relocation" | "roundtrip")
+iRent 站點爬蟲 — 同步和雲官網公開據點查詢介面 (LOCATION_Q)
+僅保留官網列出的實體汽車站點：
+  - 移除誤併的 Hi PARKING 一般臨停／月租停車場 (ParkingBrnhcdQ)
+  - 過濾「路邊租還[機車] / 隨租隨還_城市」非實體佔位點
+  - 過濾純機車同站站點與已知撤站幽靈點，並移除依關鍵字推測的假分類欄位
 """
 import json
-import math
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -18,12 +18,8 @@ sys.stdout.reconfigure(encoding='utf-8')
 OUTPUT_FILE = Path(__file__).parent.parent / "data" / "irent_stations.json"
 
 API_URL = "https://www.irentcar.com.tw/EasyrentService2019/api/iRentWeb/LOCATION_Q"
-PARKING_API_URL = "https://www.irentcar.com.tw/EasyrentService2019/api/Exec/ParkingBrnhcdQ"
-
-RELOCATION_KEYWORDS = (
-    "Times", "Uspace", "USpace", "隨還", "隨租隨還", "特約",
-    "調度", "場外", "路邊", "車旅", "嘟嘟房", "ViVi", "詮營", "應安", "便利付",
-)
+MIN_EXPECTED_STATIONS = 500
+MAX_RETRIES = 2
 
 # 已知官方 App 撤站／停用／幽靈站點黑名單（LOCATION_Q 舊歷史資料庫遺留）
 DEFUNCT_STATION_IDS = {
@@ -31,6 +27,10 @@ DEFUNCT_STATION_IDS = {
 }
 DEFUNCT_KEYWORDS = (
     "和平籃球館",
+)
+
+SCOOTER_NAME_PATTERN = re.compile(
+    r"(同站機車|機車同站|機車站|機車停車場|[\(（\[【\-]機車[\)）\]】]?$|[\(（\[【]機車[\)）\]】]|\]機車)"
 )
 
 HEADERS = {
@@ -70,113 +70,102 @@ def _parse_tw_coords(lng_raw, lat_raw) -> tuple[float, float] | None:
     return round(lat, 7), round(lng, 7)
 
 
-def _haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
-    """計算兩經緯度間的球面距離（公尺）"""
-    r = 6371000.0
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    dphi = math.radians(lat2 - lat1)
-    dlam = math.radians(lng2 - lng1)
-    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
-    return 2.0 * r * math.asin(math.sqrt(a))
+def _is_placeholder_station(name: str, address: str) -> bool:
+    """判斷是否為非實體站點的城市隨還佔位點（例如「詳見APP服務範圍」）"""
+    if name.startswith("iRent隨租隨還") or name.startswith("iRent路邊租還"):
+        return True
+    addr_lower = address.lower()
+    return (
+        "詳見app" in addr_lower
+        or "範圍詳app" in addr_lower
+        or "服務範圍" in addr_lower
+    )
 
 
-def fetch_parking_lots() -> list[dict]:
-    """呼叫 ParkingBrnhcdQ 取得官方 Hi PARKING 合作車牌辨識停車場清單"""
-    payload = json.dumps({"Token": ""}).encode("utf-8")
-    req = urllib.request.Request(PARKING_API_URL, data=payload, headers=HEADERS)
+def _is_scooter_only_station(name: str) -> bool:
+    """精準判斷純機車同站點，避免誤刪含『請勿將機車停放場內』警語的汽車站"""
+    return bool(SCOOTER_NAME_PATTERN.search(name))
 
-    print(f"呼叫 iRent 合作停車場 API: {PARKING_API_URL}")
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.loads(r.read().decode("utf-8"))
 
-    table1 = data.get("DATA", {}).get("Table1", [])
-    lots = []
-    for s in table1:
-        coords = _parse_tw_coords(s.get("LAT", ""), s.get("LON", ""))
-        name = str(s.get("STANAME", "")).strip()
-        if not coords or not name:
-            continue
-        code = str(s.get("STARFNBR", "")).strip()
-        addr = _clean_address(s.get("ADDRESS_CN") or f"{s.get('CITYNM', '')}{s.get('COUNTRYNM', '')}{s.get('STAADDR', '')}")
-        lots.append({
-            "code": code,
-            "name": name,
-            "address": addr,
-            "lat": coords[0],
-            "lng": coords[1],
-        })
-    print(f"Hi PARKING 合作停車場: {len(lots)} 筆")
-    return lots
+def _request_location_q() -> dict:
+    """呼叫 LOCATION_Q，失敗時最多重試 MAX_RETRIES 次"""
+    payload = json.dumps({"CITY": "A", "SOURCE": "WEB"}).encode("utf-8")
+    last_err = None
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            req = urllib.request.Request(API_URL, data=payload, headers=HEADERS)
+            print(f"呼叫 iRent API ({attempt + 1}/{MAX_RETRIES + 1}): {API_URL}")
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            last_err = e
+            print(f"  第 {attempt + 1} 次請求失敗: {e}")
+            if attempt < MAX_RETRIES:
+                time.sleep(2)
+    raise last_err
 
 
 def fetch_all_irent_stations() -> list[dict]:
-    """呼叫 LOCATION_Q 與 ParkingBrnhcdQ 取得並分類全台灣 iRent 站點"""
-    parking_lots = fetch_parking_lots()
-
-    # CITY="A" 代表全台灣
-    payload = json.dumps({"CITY": "A", "SOURCE": "WEB"}).encode("utf-8")
-    req = urllib.request.Request(API_URL, data=payload, headers=HEADERS)
-
-    print(f"呼叫 iRent API: {API_URL}")
-    with urllib.request.urlopen(req, timeout=60) as r:
-        raw = r.read()
-        data = json.loads(raw.decode("utf-8"))
-
+    """呼叫 LOCATION_Q 取得並過濾全台灣 iRent 官網汽車據點"""
+    data = _request_location_q()
     table1 = data.get("DATA", {}).get("Table1", [])
     print(f"API 回傳 {len(table1)} 筆原始資料")
 
     stations = []
-    skipped = 0
+    seen_ids = set()
+    filtered_stats = {
+        "invalid": 0,
+        "defunct": 0,
+        "placeholder": 0,
+        "scooter": 0,
+        "duplicate": 0,
+    }
 
     for s in table1:
         coords = _parse_tw_coords(s.get("LAT", ""), s.get("LON", ""))
         name = str(s.get("STANAME", "")).strip()
         if not coords or not name:
-            skipped += 1
+            filtered_stats["invalid"] += 1
             continue
 
         station_id = s.get("STARFNBR")
         if station_id in DEFUNCT_STATION_IDS or any(dk in name for dk in DEFUNCT_KEYWORDS):
-            print(f"  [過濾已撤站幽靈站點] {name} (ID: {station_id})")
-            skipped += 1
+            filtered_stats["defunct"] += 1
             continue
 
-        lat, lng = coords
         address = _clean_address(s.get("CITYADD", ""))
+        if _is_placeholder_station(name, address):
+            filtered_stats["placeholder"] += 1
+            continue
 
-        name_lower = name.lower()
-        is_reloc = any(kw.lower() in name_lower for kw in RELOCATION_KEYWORDS) or any(
-            _haversine_m(lat, lng, p["lat"], p["lng"]) < 120 for p in parking_lots
-        )
+        if _is_scooter_only_station(name):
+            filtered_stats["scooter"] += 1
+            continue
 
+        sid_str = f"irent_{station_id}" if station_id else None
+        if sid_str and sid_str in seen_ids:
+            filtered_stats["duplicate"] += 1
+            continue
+        if sid_str:
+            seen_ids.add(sid_str)
+
+        lat, lng = coords
         stations.append({
-            "id": f"irent_{station_id}" if station_id else None,
+            "id": sid_str,
             "name": name,
             "address": address,
             "lat": lat,
             "lng": lng,
-            "type": "relocation" if is_reloc else "roundtrip",
         })
 
-    # 併入獨立的 Hi PARKING 合作停車場（距離現有 LOCATION_Q 站點皆 >= 120 公尺）
-    pk_added = 0
-    for p in parking_lots:
-        if all(_haversine_m(p["lat"], p["lng"], s["lat"], s["lng"]) >= 120 for s in stations):
-            pk_name = p["name"] if p["name"].lower().startswith("irent") else f"iRent {p['name']}"
-            pk_code = p["code"] or f"{p['lat']}_{p['lng']}"
-            stations.append({
-                "id": f"irent_pk_{pk_code}",
-                "name": pk_name,
-                "address": p["address"],
-                "lat": p["lat"],
-                "lng": p["lng"],
-                "type": "relocation",
-            })
-            pk_added += 1
-
-    reloc_cnt = sum(1 for s in stations if s["type"] == "relocation")
-    rt_cnt = sum(1 for s in stations if s["type"] == "roundtrip")
-    print(f"有效站點: {len(stations)} (含獨立 Hi PARKING 併入 {pk_added} 筆; 隨還特約={reloc_cnt}, 同站={rt_cnt}), 跳過: {skipped}")
+    print(
+        f"有效站點: {len(stations)} 筆 | 已過濾: "
+        f"撤站={filtered_stats['defunct']}, "
+        f"非實體佔位={filtered_stats['placeholder']}, "
+        f"純機車={filtered_stats['scooter']}, "
+        f"無效座標={filtered_stats['invalid']}, "
+        f"重複={filtered_stats['duplicate']}"
+    )
     return stations
 
 
@@ -189,8 +178,8 @@ def main():
         print(f"API 呼叫失敗: {e}")
         sys.exit(1)
 
-    if not stations:
-        print("未取得任何站點")
+    if len(stations) < MIN_EXPECTED_STATIONS:
+        print(f"錯誤：有效站點僅 {len(stations)} 筆（低於安全下限 {MIN_EXPECTED_STATIONS}），停止覆寫檔案。")
         sys.exit(1)
 
     # 按縣市統計

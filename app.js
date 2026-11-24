@@ -175,7 +175,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggleURide = document.getElementById('toggle-uride');
   const toggleGoSmart = document.getElementById('toggle-gosmart');
   const toggleiRent = document.getElementById('toggle-irent');
-  const toggleiRentRoundtrip = document.getElementById('toggle-irent-roundtrip');
   const toggleNearby = document.getElementById('toggle-nearby');
 
   // Stats Elements
@@ -246,12 +245,6 @@ document.addEventListener('DOMContentLoaded', () => {
       iconSize: [14, 14],
       iconAnchor: [7, 7]
     }),
-    irent_rt: L.divIcon({
-      className: 'glow-marker brand-irent-rt',
-      html: '<div class="marker-dot"></div>',
-      iconSize: [14, 14],
-      iconAnchor: [7, 7]
-    }),
     nearby: L.divIcon({
       className: 'glow-marker brand-nearby',
       html: '<div class="marker-dot"></div><div class="marker-pulse"></div>',
@@ -293,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const [urideRes, gosmartRes, irentRes, zonesRes, metroRes, metroStationsRes] = await Promise.all([
         fetch('data/uride_stations.json'),
         fetch('data/gosmart_stations.json'),
-        fetch('data/irent_stations.json'), // Cleaned to roadside relocation parking only
+        fetch('data/irent_stations.json'), // iRent official web car stations
         fetch('data/zones.json'),
         fetch('data/metro_lines.json'),
         fetch('data/metro_stations.json')
@@ -405,28 +398,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function isIRentRoundtrip(s) {
-    return s.brand === 'irent' && s.type === 'roundtrip';
-  }
-
   function getDefaultStationIcon(s) {
-    if (isIRentRoundtrip(s)) return SHARED_ICONS.irent_rt;
     return SHARED_ICONS[s.brand];
   }
 
   function isStationBrandChecked(s) {
     if (s.brand === 'uride') return toggleURide.checked;
     if (s.brand === 'gosmart') return toggleGoSmart.checked;
-    if (s.brand === 'irent') {
-      return isIRentRoundtrip(s)
-        ? (toggleiRentRoundtrip ? toggleiRentRoundtrip.checked : true)
-        : toggleiRent.checked;
-    }
+    if (s.brand === 'irent') return toggleiRent.checked;
     return false;
   }
 
   function shouldShowStation(s) {
-    const anyBrandChecked = toggleURide.checked || toggleGoSmart.checked || toggleiRent.checked || (toggleiRentRoundtrip && toggleiRentRoundtrip.checked);
+    const anyBrandChecked = toggleURide.checked || toggleGoSmart.checked || toggleiRent.checked;
     // 若使用者將全部品牌都取消勾選、僅勾選「200m 他牌交會點」，則單獨顯示所有交會站點
     if (!anyBrandChecked && toggleNearby.checked) {
       return s.isNearby;
@@ -590,12 +574,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let brandLabel = '';
       if (s.brand === 'uride') brandLabel = '<span class="popup-brand-badge uride">URiDE 恣意租還</span>';
-      if (s.brand === 'gosmart') brandLabel = '<span class="popup-brand-badge gosmart">GoSmart 隨還特約場</span>';
-      if (s.brand === 'irent') {
-        brandLabel = isIRentRoundtrip(s)
-          ? '<span class="popup-brand-badge irent-rt">iRent 同站租還站</span>'
-          : '<span class="popup-brand-badge irent">iRent 隨還特約場</span>';
-      }
+      if (s.brand === 'gosmart') brandLabel = '<span class="popup-brand-badge gosmart">GoSmart 共享車</span>';
+      if (s.brand === 'irent') brandLabel = '<span class="popup-brand-badge irent">iRent 官網據點</span>';
 
       let nearbyInfoHtml = '';
       if (s.isNearby) {
@@ -615,6 +595,10 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       }
 
+      const sourceNoteHtml = s.brand === 'irent'
+        ? '<p class="popup-source-note"><i class="fa-solid fa-circle-info"></i> 官網據點資料，實際可借車輛請以 App 為準</p>'
+        : '';
+
       const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
 
       const popupContent = `
@@ -624,6 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <h4>${s.name}</h4>
           <p><i class="fa-solid fa-location-dot"></i>${s.address || '無詳細地址資料'}</p>
           <p><i class="fa-solid fa-compass"></i>${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</p>
+          ${sourceNoteHtml}
           ${nearbyInfoHtml}
           <div class="popup-action-btn-container" style="margin-top: 12px; border-top: 1px solid var(--border-light); padding-top: 10px; display: flex; gap: 8px;">
             <button class="rent-btn rent-${s.brand}" style="flex: 1;" onclick="triggerRentApp('${s.brand}')">
@@ -779,7 +764,7 @@ document.addEventListener('DOMContentLoaded', () => {
       stationsListContainer.innerHTML = `
         <div class="list-placeholder">
           <i class="fa-solid fa-magnifying-glass-minus"></i>
-          <span>無符合篩選條件的隨還據點</span>
+          <span>無符合篩選條件的據點</span>
         </div>
       `;
       return;
@@ -789,9 +774,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function createStationListItem(station) {
-    const isRoundtrip = isIRentRoundtrip(station);
     const card = document.createElement('div');
-    card.className = `station-item brand-${isRoundtrip ? 'irent-rt' : station.brand}`;
+    card.className = `station-item brand-${station.brand}`;
     if (station.isNearby && toggleNearby.checked) {
       card.style.borderColor = 'rgba(217, 70, 239, 0.4)';
     }
@@ -802,9 +786,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (station.brand === 'gosmart') {
       badgesHtml = '<span class="brand-badge gosmart">GoSmart</span>';
     } else if (station.brand === 'irent') {
-      badgesHtml = isRoundtrip
-        ? '<span class="brand-badge irent-rt">iRent 同站</span>'
-        : '<span class="brand-badge irent">iRent 隨還</span>';
+      badgesHtml = '<span class="brand-badge irent">iRent</span>';
     }
     if (station.isNearby) {
       badgesHtml += ` <span class="brand-badge nearby" title="200公尺內有他牌據點"><i class="fa-solid fa-arrows-left-right"></i> 交會</span>`;
@@ -852,7 +834,6 @@ document.addEventListener('DOMContentLoaded', () => {
   toggleURide.addEventListener('change', updateStationVisibility);
   toggleGoSmart.addEventListener('change', updateStationVisibility);
   toggleiRent.addEventListener('change', updateStationVisibility);
-  if (toggleiRentRoundtrip) toggleiRentRoundtrip.addEventListener('change', updateStationVisibility);
   toggleNearby.addEventListener('change', updateStationVisibility);
 
   // Search input events — debounce 200ms 防止每個按鍵都重建 DOM 列表

@@ -15,10 +15,6 @@
   --color-irent-dark: hsl(350, 95%, 32%);
   --color-irent-glow: hsla(350, 95%, 58%, 0.4);
 
-  --color-irent-rt: hsl(24, 95%, 56%);
-  --color-irent-rt-dark: hsl(24, 90%, 26%);
-  --color-irent-rt-glow: hsla(24, 95%, 56%, 0.35);
-
   --color-nearby: hsl(295, 95%, 60%);
   --color-nearby-dark: hsl(295, 95%, 30%);
   --color-nearby-glow: hsla(295, 95%, 60%, 0.4);
@@ -324,13 +320,6 @@ body {
 .uride-color { color: var(--color-uride); background-color: var(--color-uride); }
 .gosmart-color { color: var(--color-gosmart); background-color: var(--color-gosmart); }
 .irent-color { color: var(--color-irent); background-color: var(--color-irent); }
-.irent-rt-color {
-  color: var(--color-irent-rt);
-  background-color: #161b26;
-  border: 2px solid var(--color-irent-rt);
-  width: 10px;
-  height: 10px;
-}
 .nearby-color { color: var(--color-nearby); background-color: var(--color-nearby); }
 
 /* Toggle Checked States */
@@ -350,10 +339,6 @@ body {
   background-color: var(--color-irent);
   box-shadow: 0 0 8px var(--color-irent-glow);
 }
-.irent-rt-toggle input:checked + .custom-checkbox {
-  background-color: var(--color-irent-rt);
-  box-shadow: 0 0 8px var(--color-irent-rt-glow);
-}
 .nearby-toggle input:checked + .custom-checkbox {
   background-color: var(--color-nearby);
   box-shadow: 0 0 8px var(--color-nearby-glow);
@@ -361,6 +346,44 @@ body {
 
 .brand-toggle input:checked + .custom-checkbox i {
   color: var(--bg-dark-base);
+}
+
+.data-source-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.data-source-note p {
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.data-source-note p i {
+  color: var(--color-gosmart);
+}
+
+.data-source-note ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.data-source-note ul strong {
+  color: var(--text-secondary);
 }
 
 /* Search Bar Section */
@@ -512,7 +535,6 @@ body {
 .station-item.brand-uride::before { background-color: var(--color-uride); }
 .station-item.brand-gosmart::before { background-color: var(--color-gosmart); }
 .station-item.brand-irent::before { background-color: var(--color-irent); }
-.station-item.brand-irent-rt::before { background-color: var(--color-irent-rt); }
 
 .station-item.active {
   background: hsla(220, 20%, 20%, 0.6);
@@ -555,12 +577,6 @@ body {
 .brand-badge.irent {
   background-color: var(--color-irent-dark);
   color: var(--color-irent);
-}
-
-.brand-badge.irent-rt {
-  background-color: var(--color-irent-rt-dark);
-  color: var(--color-irent-rt);
-  border: 1px solid hsla(24, 95%, 56%, 0.45);
 }
 
 .brand-badge.nearby {
@@ -734,13 +750,6 @@ body {
   box-shadow: 0 0 12px var(--color-irent-glow);
 }
 
-/* iRent 同站租還站：珊瑚橘外框＋深色內芯空心環，與隨還特約場實心紅點明顯區隔 */
-.glow-marker.brand-irent-rt .marker-dot {
-  background-color: #161b26;
-  border: 3px solid var(--color-irent-rt);
-  box-shadow: 0 0 8px var(--color-irent-rt);
-}
-
 .glow-marker.brand-nearby .marker-dot {
   background-color: var(--color-nearby);
   box-shadow: 0 0 14px var(--color-nearby), 0 0 4px #ffffff;
@@ -791,17 +800,17 @@ body {
   margin-bottom: 8px;
 }
 
-.popup-brand-badge.irent-rt {
-  background-color: var(--color-irent-rt-dark);
-  color: var(--color-irent-rt);
-  border: 1px solid hsla(24, 95%, 56%, 0.45);
-}
-
 .custom-popup-content p {
   font-size: 11px;
   color: var(--text-secondary);
   line-height: 1.4;
   margin-top: 4px;
+}
+
+.custom-popup-content p.popup-source-note {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 6px;
 }
 
 .custom-popup-content p i {
