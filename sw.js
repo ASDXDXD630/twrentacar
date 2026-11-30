@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261124"; // bumped: clean URiDE/iRent/GoSmart data & remove fake labels
+const CACHE_NAME = "carsharing-map-20261130"; // bumped: clean URiDE/iRent/GoSmart data & remove fake labels
 const STATIC_ASSETS = [
   "./",
   "./index.html",
