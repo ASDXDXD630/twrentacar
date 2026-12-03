@@ -34,10 +34,10 @@ SCOOTER_NAME_PATTERN = re.compile(
 )
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "application/json, text/javascript, */*; q=0.01",
     "Content-Type": "application/json;charset=utf-8",
-    "Referer": "https://www.irentcar.com.tw/",
+    "Referer": "https://www.irentcar.com.tw/irent/web/location.shtml",
     "Origin": "https://www.irentcar.com.tw",
 }
 
