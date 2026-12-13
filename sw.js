@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261207"; // bumped: fix iRent 403 Headers & update stations (+67/-27)
+const CACHE_NAME = "carsharing-map-20261213"; // bumped: update stations (2026-12-13: iRent +1/-2/~5)
 const STATIC_ASSETS = [
   "./",
   "./index.html",
