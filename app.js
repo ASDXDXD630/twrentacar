@@ -607,6 +607,135 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function normalizeZoneRings(coords) {
+    if (!Array.isArray(coords) || coords.length === 0) return [];
+    // 相容舊版單環 [[lat, lng], ...] 與新版 GIS 多環含山林內洞 [[[lat, lng], ...], [hole1], ...]
+    const rawRings = (typeof coords[0][0] === 'number') ? [coords] : coords;
+    return rawRings
+      .filter(r => Array.isArray(r) && r.length >= 3)
+      .map((ring, idx) => enforceWinding(ring, idx === 0 ? 'CW' : 'CCW'));
+  }
+
+  function renderZonesLayer() {
+    layers.zones.clearLayers();
+    const showIRent = !toggleiRent || toggleiRent.checked;
+    const showGoSmart = !toggleGoSmart || toggleGoSmart.checked;
+
+    // 若使用者同時取消勾選 iRent 與 GoSmart（例如僅檢視 URiDE 或純鐵道地圖），則關閉路邊隨還遮罩
+    if (!showIRent && !showGoSmart) {
+      return;
+    }
+
+    const outerBoundary = enforceWinding([
+      [28.0, 118.0],
+      [28.0, 123.5],
+      [21.0, 123.5],
+      [21.0, 118.0]
+    ], 'CW');
+
+    let activeMaskRings = [];
+    const polygonsToDraw = [];
+
+    if (showIRent && showGoSmart) {
+      if (Array.isArray(zoneData.maskRings) && zoneData.maskRings.length > 0) {
+        activeMaskRings = zoneData.maskRings;
+      } else {
+        [...(zoneData.Overlap || []), ...(zoneData.iRentOnly || []), ...(zoneData.GoSmartOnly || [])].forEach(z => {
+          activeMaskRings.push(...normalizeZoneRings(z.coords));
+        });
+      }
+      (zoneData.iRentOnly || []).forEach(z => polygonsToDraw.push({
+        rings: normalizeZoneRings(z.coords),
+        color: z.color || '#e30022',
+        fillOpacity: 0.14,
+        weight: 1.5,
+        opacity: 0.72
+      }));
+      (zoneData.GoSmartOnly || []).forEach(z => polygonsToDraw.push({
+        rings: normalizeZoneRings(z.coords),
+        color: z.color || '#0070bc',
+        fillOpacity: 0.16,
+        weight: 1.5,
+        opacity: 0.72
+      }));
+      (zoneData.Overlap || []).forEach(z => polygonsToDraw.push({
+        rings: normalizeZoneRings(z.coords),
+        color: z.color || '#f97316',
+        fillOpacity: 0.19,
+        weight: 1.8,
+        opacity: 0.82
+      }));
+    } else if (showIRent) {
+      // 單獨檢視 iRent 完整路邊隨還範圍（北北基桃竹、台中、台南、高雄）
+      const hasGoSmartOnly = Array.isArray(zoneData.GoSmartOnly) && zoneData.GoSmartOnly.length > 0;
+      if (!hasGoSmartOnly && Array.isArray(zoneData.maskRings) && zoneData.maskRings.length > 0) {
+        activeMaskRings = zoneData.maskRings;
+      } else {
+        [...(zoneData.Overlap || []), ...(zoneData.iRentOnly || [])].forEach(z => {
+          activeMaskRings.push(...normalizeZoneRings(z.coords));
+        });
+      }
+      [...(zoneData.Overlap || []), ...(zoneData.iRentOnly || [])].forEach(z => polygonsToDraw.push({
+        rings: normalizeZoneRings(z.coords),
+        color: '#e30022',
+        fillOpacity: 0.15,
+        weight: 1.5,
+        opacity: 0.75
+      }));
+    } else if (showGoSmart) {
+      // 單獨檢視格上 GoSmart 路邊隨還範圍（雙北桃核心都會街廓）
+      [...(zoneData.Overlap || []), ...(zoneData.GoSmartOnly || [])].forEach(z => {
+        const rings = normalizeZoneRings(z.coords);
+        activeMaskRings.push(...rings);
+        polygonsToDraw.push({
+          rings,
+          color: '#0070bc',
+          fillOpacity: 0.18,
+          weight: 1.7,
+          opacity: 0.82
+        });
+      });
+    }
+
+    if (activeMaskRings.length > 0) {
+      const darkMask = L.polygon([outerBoundary, ...activeMaskRings], {
+        color: 'none',
+        stroke: false,
+        fillColor: '#0f131c',
+        fillOpacity: 0.66,
+        fillRule: 'evenodd',
+        interactive: false
+      }).addTo(layers.zones);
+      if (typeof darkMask.bringToBack === 'function') darkMask.bringToBack();
+    }
+
+    const drawnPolys = [];
+    polygonsToDraw.forEach(item => {
+      if (!item.rings || item.rings.length === 0) return;
+      const poly = L.polygon(item.rings, {
+        color: item.color,
+        fillColor: item.color,
+        fillOpacity: item.fillOpacity,
+        weight: item.weight,
+        opacity: item.opacity,
+        dashArray: '4, 3',
+        fillRule: 'evenodd',
+        interactive: false
+      }).addTo(layers.zones);
+      drawnPolys.push(poly);
+    });
+
+    // 確保 Canvas 模式下動態切換品牌時，區域色塊與遮罩永遠維持在鐵道路線與鄰近連線下方
+    for (let i = drawnPolys.length - 1; i >= 0; i--) {
+      if (typeof drawnPolys[i].bringToBack === 'function') drawnPolys[i].bringToBack();
+    }
+    layers.zones.eachLayer(layer => {
+      if (layer.options && layer.options.stroke === false && typeof layer.bringToBack === 'function') {
+        layer.bringToBack();
+      }
+    });
+  }
+
   function initMapElements() {
     // Clear existing layer groups & clusters
     layers.zones.clearLayers();
@@ -617,73 +746,8 @@ document.addEventListener('DOMContentLoaded', () => {
     transitLineGroups = { thsr: [], tra: [], mrt: [] };
     transitStationEntries = [];
 
-    // A. Render Outer Dark Mask (Dimming non-operating areas)
-    // Outer big box covering Taiwan & surroundings (enforce Clockwise winding)
-    const outerBoundary = enforceWinding([
-      [28.0, 118.0],
-      [28.0, 123.5],
-      [21.0, 123.5],
-      [21.0, 118.0]
-    ], 'CW');
-    
-    // Operating zone holes to cutout from the dark mask (enforce Counter-Clockwise winding)
-    const holes = [];
-    if (zoneData.iRentOnly) zoneData.iRentOnly.forEach(z => holes.push(enforceWinding(z.coords, 'CCW')));
-    if (zoneData.GoSmartOnly) zoneData.GoSmartOnly.forEach(z => holes.push(enforceWinding(z.coords, 'CCW')));
-    if (zoneData.Overlap) zoneData.Overlap.forEach(z => holes.push(enforceWinding(z.coords, 'CCW')));
-
-    // Dark cutout polygon layer (Non-interactive)
-    L.polygon([outerBoundary, ...holes], {
-      color: 'none',
-      stroke: false,
-      fillColor: '#0f131c',
-      fillOpacity: 0.68,
-      fillRule: 'evenodd',
-      interactive: false
-    }).addTo(layers.zones);
-
-    // Draw colored operating zones based on brand: iRent (red), GoSmart (blue), Overlap (orange)
-    if (zoneData.iRentOnly) {
-      zoneData.iRentOnly.forEach(zone => {
-        L.polygon(zone.coords, {
-          color: zone.color,
-          fillColor: zone.color,
-          fillOpacity: 0.16,
-          weight: 1.5,
-          opacity: 0.6,
-          dashArray: '3, 4',
-          interactive: false
-        }).addTo(layers.zones);
-      });
-    }
-
-    if (zoneData.GoSmartOnly) {
-      zoneData.GoSmartOnly.forEach(zone => {
-        L.polygon(zone.coords, {
-          color: zone.color,
-          fillColor: zone.color,
-          fillOpacity: 0.16,
-          weight: 1.5,
-          opacity: 0.6,
-          dashArray: '3, 4',
-          interactive: false
-        }).addTo(layers.zones);
-      });
-    }
-
-    if (zoneData.Overlap) {
-      zoneData.Overlap.forEach(zone => {
-        L.polygon(zone.coords, {
-          color: zone.color,
-          fillColor: zone.color,
-          fillOpacity: 0.24,
-          weight: 1.8,
-          opacity: 0.7,
-          dashArray: '3, 4',
-          interactive: false
-        }).addTo(layers.zones);
-      });
-    }
+    // A. Render GIS Roadside Operating Zones & Outer Dark Mask
+    renderZonesLayer();
 
     // B. Build Taiwan Rail & Transit Route Lines (THSR / TRA / MRT / LRT)
     metroLines.forEach(line => {
@@ -1046,8 +1110,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // 9. Event Listeners (Brand Toggle handles Marker addition/removal from Cluster)
   // ==========================================================================
   toggleURide.addEventListener('change', updateStationVisibility);
-  toggleGoSmart.addEventListener('change', updateStationVisibility);
-  toggleiRent.addEventListener('change', updateStationVisibility);
+  toggleGoSmart.addEventListener('change', () => {
+    renderZonesLayer();
+    updateStationVisibility();
+  });
+  toggleiRent.addEventListener('change', () => {
+    renderZonesLayer();
+    updateStationVisibility();
+  });
   toggleNearby.addEventListener('change', updateStationVisibility);
   if (toggleTransit) toggleTransit.addEventListener('change', updateTransitViewport);
 

@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="lib/MarkerCluster.Default.css" />
   
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="app.css?v=20261225v4">
+  <link rel="stylesheet" href="app.css?v=20261225v5">
 </head>
 <body>
   
@@ -101,7 +101,7 @@
             <span class="custom-checkbox">
               <i class="fa-solid fa-check"></i>
             </span>
-            <span class="brand-name">格上 GoSmart（暫無共享車點位）</span>
+            <span class="brand-name">格上 GoSmart（雙北桃隨還邊界）</span>
             <span class="dot-badge gosmart-color"></span>
           </label>
 
@@ -139,9 +139,10 @@
         <div class="data-source-note">
           <p><i class="fa-solid fa-circle-info"></i> <strong>資料口徑與圖層說明</strong></p>
           <ul>
+            <li><strong>隨還邊界：</strong>橘區＝iRent＋格上雙平台路邊隨還（雙北桃都會街廓）；紅區＝iRent 獨佔路邊隨還（基竹／台中／台南高雄）；暗區＝山林或非路邊隨還區（實際可還車格請以官方 App 為準）</li>
             <li><strong>URiDE：</strong>同步官網恣意租還公開 API（標有「限時」者於打烊時段 App 會隱藏）</li>
-            <li><strong>iRent：</strong>來源為和雲官網汽車據點清單，實際可借車格請以 App 為準</li>
-            <li><strong>GoSmart：</strong>已移除非共享車門市與舊手動點，待補入共享車來源</li>
+            <li><strong>iRent：</strong>據點為和雲官網清單；取消勾選格上可單獨檢視 iRent 完整隨還區</li>
+            <li><strong>GoSmart：</strong>於基／竹／宜／中屬指定調度場異站租還；取消勾選 iRent 可單獨檢視格上隨還區</li>
             <li><strong>軌道圖層：</strong>橘＝高鐵、藍＝台鐵、彩色＝雙北／桃／中／高捷運與輕軌</li>
           </ul>
         </div>
@@ -266,6 +267,6 @@
   <script src="lib/leaflet.markercluster.js"></script>
   
   <!-- Application JS -->
-  <script src="app.js?v=20261225v4"></script>
+  <script src="app.js?v=20261225v5"></script>
 </body>
 </html>

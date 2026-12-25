@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261225-v4"; // bumped: floating landmark/street/coord omni-search bar
+const CACHE_NAME = "carsharing-map-20261225-v5"; // bumped: GIS-grade coastline & street-grid roadside operating zones
 const STATIC_ASSETS = [
   "./",
   "./index.html",
