@@ -1004,6 +1004,7 @@ body {
 
 /* ==========================================================================
    Google Maps-Style Taiwan Rail & Transit Markers (THSR / TRA / MRT / LRT)
+   四種完全不同外型＋專屬圖示＋大站（高鐵／台鐵自強普悠瑪）特別放大字體
    ========================================================================== */
 .transit-marker-wrap {
   background: transparent !important;
@@ -1020,49 +1021,92 @@ body {
 }
 
 .transit-badge {
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  background-color: var(--transit-color, #0284c7);
-  border: 1.8px solid #ffffff;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
   color: #ffffff;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
   transition: transform 0.15s ease;
 }
 
 .transit-pin:hover .transit-badge {
-  transform: scale(1.18);
+  transform: scale(1.15);
 }
 
+/* 1. 高鐵站 (THSR)：亮橘紅流線膠囊章 [🚄 高鐵] */
 .transit-thsr .transit-badge {
-  width: 22px;
+  width: 48px;
   height: 22px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #f97316, #ea580c);
+  padding: 0 5px;
+  gap: 3px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff6b00, #dc2626);
   border: 2px solid #ffffff;
-  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.75), 0 0 10px rgba(234, 88, 12, 0.6);
-  font-size: 11px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 12px rgba(234, 88, 12, 0.65);
 }
 
+.transit-thsr .badge-tag {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+/* 2. 台鐵站 (TRA)：正圓形鐵路火車頭章（與捷運方塊、高鐵橘膠囊完全區隔） */
+.transit-tra .transit-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1e40af;
+  border: 1.8px solid #dbeafe;
+}
+
+/* 台鐵大站（自強號／普悠瑪停靠站）：26px 雙環寶藍大圓章＋發光外圈 */
 .transit-tra.is-major .transit-badge {
-  width: 20px;
-  height: 20px;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(37, 99, 235, 0.45);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #3b82f6, #1e3a8a);
+  border: 2.2px solid #ffffff;
+  box-shadow: 0 0 0 2px #1d4ed8, 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 12px rgba(59, 130, 246, 0.6);
 }
 
+/* 3. 捷運站 (MRT)：經典正方形 [M] 捷運標誌（各線官方代表色） */
+.transit-mrt .transit-badge {
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  background-color: var(--transit-color, #0284c7);
+  border: 1.8px solid #ffffff;
+}
+
+.transit-mrt.is-major .transit-badge {
+  width: 21px;
+  height: 21px;
+  border-width: 2px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.75);
+}
+
+/* 4. 輕軌站 (LRT)：斜圓角青綠電車小標牌 */
+.transit-lrt .transit-badge {
+  width: 17px;
+  height: 17px;
+  border-radius: 6px 2px 6px 2px;
+  background-color: var(--transit-color, #0d9488);
+  border: 1.6px solid #ffffff;
+}
+
+/* ── 站名文字標籤階層（大站特別放大） ── */
 .transit-label {
   display: none;
   position: absolute;
-  left: calc(100% + 4px);
+  left: calc(100% + 5px);
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
-  padding: 1px 6px;
+  padding: 1.5px 6px;
   border-radius: 4px;
   font-family: 'Inter', 'Outfit', sans-serif;
   font-size: 11px;
@@ -1076,36 +1120,76 @@ body {
   pointer-events: none;
 }
 
+/* 高鐵站名：15.5px 超粗體特別放大＋亮橘金邊框 */
 .transit-thsr .transit-label {
-  font-size: 11.5px;
-  font-weight: 800;
-  background: rgba(28, 16, 8, 0.88);
-  color: #ffedd5;
-  border: 1px solid rgba(249, 115, 22, 0.8);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  font-size: 15.5px;
+  font-weight: 900;
+  padding: 2.5px 9px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  background: rgba(24, 12, 4, 0.92);
+  color: #fff7ed;
+  border: 1.8px solid #fb923c;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.78), 0 0 10px rgba(249, 115, 22, 0.35);
 }
 
+/* 台鐵一般區間小站：11px 淺藍字 */
 .transit-tra .transit-label {
-  background: rgba(12, 22, 46, 0.86);
+  background: rgba(12, 22, 46, 0.85);
   color: #dbeafe;
-  border: 1px solid rgba(59, 130, 246, 0.7);
+  border: 1px solid rgba(59, 130, 246, 0.55);
 }
 
-/* 依縮放層級自動顯示站名標籤（仿 Google Maps 分級顯示，避免低倍率文字重疊） */
-/* zoom >= 9：顯示全台 12 座高鐵站名 */
+/* 台鐵大站（自強號／普悠瑪停靠站）：14.5px 特粗體特別放大＋亮寶藍發光邊框 */
+.transit-tra.is-major .transit-label {
+  font-size: 14.5px;
+  font-weight: 900;
+  padding: 2.5px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.4px;
+  background: rgba(10, 20, 48, 0.92);
+  color: #ffffff;
+  border: 1.8px solid #60a5fa;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.78), 0 0 10px rgba(59, 130, 246, 0.35);
+}
+
+.transit-tra.is-major .tra-express-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 4px;
+  margin-right: 4px;
+  border-radius: 3px;
+  background: #2563eb;
+  color: #eff6ff;
+  vertical-align: 1px;
+}
+
+/* 捷運主要轉乘站：12.5px 中等醒目 */
+.transit-mrt.is-major .transit-label {
+  font-size: 12.2px;
+  font-weight: 800;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+/* ── 依縮放層級自動顯示站名標籤 ── */
+/* zoom >= 9：顯示全台 12 座高鐵放大站名 */
 #map:not([data-zoom="7"]):not([data-zoom="8"]) .transit-thsr .transit-label {
   display: inline-block;
 }
 
-/* zoom >= 11：顯示台鐵特等／一等主要大站站名 */
-#map[data-zoom="11"] .transit-tra.is-major .transit-label,
-#map[data-zoom="12"] .transit-tra.is-major .transit-label,
+/* zoom >= 10：提早顯示台鐵自強號／普悠瑪停靠大站放大站名 */
+#map:not([data-zoom="7"]):not([data-zoom="8"]):not([data-zoom="9"]) .transit-tra.is-major .transit-label {
+  display: inline-block;
+}
+
+/* zoom >= 12：顯示主要捷運／輕軌轉乘站名 */
 #map[data-zoom="12"] .transit-mrt.is-major .transit-label,
 #map[data-zoom="12"] .transit-lrt.is-major .transit-label {
   display: inline-block;
 }
 
-/* zoom >= 13：顯示視窗內所有高鐵、台鐵、捷運、輕軌完整站名 */
+/* zoom >= 13：顯示視窗內所有一般台鐵區間站、捷運站、輕軌站名 */
 #map[data-zoom="13"] .transit-label,
 #map[data-zoom="14"] .transit-label,
 #map[data-zoom="15"] .transit-label,

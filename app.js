@@ -485,10 +485,23 @@ document.addEventListener('DOMContentLoaded', () => {
     return norm;
   }
 
+  const TRANSIT_SVG = {
+    // 高鐵：側面流線型子彈頭車鼻 SVG
+    thsr: '<svg viewBox="0 0 20 14" width="14" height="10" fill="none" aria-hidden="true"><path d="M1 10.5h15.5c1.5 0 2.5-.8 2.5-1.8 0-1.2-1.8-2.8-4.5-4.2C12.2 3.3 9.5 2.5 6.5 2.5H1v8Z" fill="#fff"/><path d="M10.5 4.3h3.2c1.4.8 2.6 1.7 3.1 2.4h-6.3V4.3Z" fill="#ea580c"/><rect x="1" y="12" width="18" height="1.4" rx=".7" fill="#fed7aa"/></svg><span class="badge-tag">高鐵</span>',
+    // 台鐵大站：正面雙黃頭燈傳統火車頭＋鐵軌枕木 SVG
+    traMajor: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><rect x="5" y="2.8" width="14" height="14" rx="3" stroke="#fff" stroke-width="2" fill="rgba(255,255,255,0.16)"/><rect x="7.5" y="5.2" width="9" height="4.5" rx="1" fill="#fff"/><circle cx="8.6" cy="13.4" r="1.5" fill="#fde047"/><circle cx="15.4" cy="13.4" r="1.5" fill="#fde047"/><path d="M8 17l-2.6 4.2M16 17l2.6 4.2M6.2 19.6h11.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    // 台鐵一般區間站：精巧火車頭 SVG
+    traMinor: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3" stroke="#fff" stroke-width="2.2"/><rect x="7.5" y="5.5" width="9" height="4.5" rx="1" fill="#fff"/><circle cx="8.8" cy="13.5" r="1.4" fill="#fff"/><circle cx="15.2" cy="13.5" r="1.4" fill="#fff"/><path d="M8 17l-2.2 3.8M16 17l2.2 3.8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    // 捷運：專屬幾何粗體 [M] Metro 標誌（與火車頭完全區隔）
+    mrt: '<svg viewBox="0 0 20 20" width="12" height="12" fill="none" aria-hidden="true"><path d="M3.2 15.6V4.4h2.7L10 11l4.1-6.6h2.7v11.2h-2.5V8.7l-3.3 5.3H9L5.7 8.7v6.9H3.2Z" fill="#fff"/></svg>',
+    // 輕軌：帶集電弓電車 SVG
+    lrt: '<svg viewBox="0 0 20 20" width="11" height="11" fill="none" aria-hidden="true"><path d="M7 2.5h6M10 2.5v2.3" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><rect x="4.5" y="4.8" width="11" height="11" rx="2.5" stroke="#fff" stroke-width="1.8"/><rect x="6.5" y="6.8" width="7" height="3.6" rx=".8" fill="#fff"/><circle cx="7.5" cy="13.2" r="1.1" fill="#fff"/><circle cx="12.5" cy="13.2" r="1.1" fill="#fff"/></svg>'
+  };
+
   function buildTransitPopupHtml(st) {
     const badgeMap = {
-      thsr: { cls: 'transit-thsr-badge', text: '台灣高鐵' },
-      tra: { cls: 'transit-tra-badge', text: '台鐵車站' },
+      thsr: { cls: 'transit-thsr-badge', text: '台灣高鐵車站' },
+      tra: { cls: 'transit-tra-badge', text: st.major ? '台鐵主要大站（自強／普悠瑪停靠）' : '台鐵區間車站' },
       mrt: { cls: 'transit-mrt-badge', text: st.system || '捷運車站' },
       lrt: { cls: 'transit-lrt-badge', text: st.system || '輕軌車站' }
     };
@@ -696,27 +709,53 @@ document.addEventListener('DOMContentLoaded', () => {
       else transitLineGroups.mrt.push(poly);
     });
 
-    // C. Build Taiwan Rail & Transit Station Markers (Viewport-Culled Google Maps Style)
+    // C. Build Taiwan Rail & Transit Station Markers (Distinct THSR / TRA Major / MRT / LRT Icons)
     metroStations.forEach(st => {
       const cat = st.category || 'mrt';
       const isThsr = cat === 'thsr';
       const isMajor = Boolean(st.major);
-      const size = isThsr ? 22 : (cat === 'tra' && isMajor ? 20 : 18);
-      const anchor = size / 2;
-      const iconCls = cat === 'lrt' ? 'fa-train-tram' : (cat === 'mrt' ? 'fa-train-subway' : 'fa-train');
-      const labelText = st.label || st.name;
+
+      let iconW = 19;
+      let iconH = 19;
+      let badgeInnerHtml = TRANSIT_SVG.mrt;
+      let labelHtml = st.label || st.name;
+
+      if (isThsr) {
+        iconW = 48;
+        iconH = 22;
+        badgeInnerHtml = TRANSIT_SVG.thsr;
+      } else if (cat === 'tra') {
+        if (isMajor) {
+          iconW = 26;
+          iconH = 26;
+          badgeInnerHtml = TRANSIT_SVG.traMajor;
+          labelHtml = `<span class="tra-express-tag">台鐵</span>${labelHtml}`;
+        } else {
+          iconW = 18;
+          iconH = 18;
+          badgeInnerHtml = TRANSIT_SVG.traMinor;
+        }
+      } else if (cat === 'mrt') {
+        iconW = isMajor ? 21 : 19;
+        iconH = iconW;
+        badgeInnerHtml = TRANSIT_SVG.mrt;
+      } else if (cat === 'lrt') {
+        iconW = 17;
+        iconH = 17;
+        badgeInnerHtml = TRANSIT_SVG.lrt;
+      }
 
       const divIcon = L.divIcon({
         className: 'transit-marker-wrap',
         html: `<div class="transit-pin transit-${cat}${isMajor ? ' is-major' : ''}">` +
-              `<span class="transit-badge" style="--transit-color:${st.color || '#0284c7'}"><i class="fa-solid ${iconCls}"></i></span>` +
-              `<span class="transit-label">${labelText}</span>` +
+              `<span class="transit-badge" style="--transit-color:${st.color || '#0284c7'}">${badgeInnerHtml}</span>` +
+              `<span class="transit-label">${labelHtml}</span>` +
               `</div>`,
-        iconSize: [size, size],
-        iconAnchor: [anchor, anchor]
+        iconSize: [iconW, iconH],
+        iconAnchor: [iconW / 2, iconH / 2]
       });
 
-      const zOffset = isThsr ? -80 : (cat === 'tra' ? -120 : -160);
+      const zOffset = isThsr ? -60 : (cat === 'tra' && isMajor ? -80 : (cat === 'tra' ? -130 : -160));
       const marker = L.marker([st.lat, st.lng], {
         icon: divIcon,
         zIndexOffset: zOffset
@@ -1244,11 +1283,20 @@ document.addEventListener('DOMContentLoaded', () => {
   // Run fetching data
   loadAllData();
 
-  // Register Service Worker for PWA
+  // Register Service Worker for PWA (with automatic reload when updated SW activates)
   if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js')
-        .then(reg => console.log('PWA Service Worker registered successfully on scope:', reg.scope))
+        .then(reg => {
+          console.log('PWA Service Worker registered successfully on scope:', reg.scope);
+          reg.update();
+        })
         .catch(err => console.error('PWA Service Worker registration failed:', err));
     });
   }

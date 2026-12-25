@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261225-v2"; // bumped: Taiwan-wide THSR/TRA/MRT/LRT layer & limited-hours badge
+const CACHE_NAME = "carsharing-map-20261225-v3"; // bumped: distinct THSR/TRA/MRT icons, enlarged express hub labels & network-first SW
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -93,10 +93,10 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // 3. 靜態資源（HTML/CSS/JS）：採用 Stale-While-Revalidate 策略，兼顧秒開速度與背景更新
+  // 3. 靜態資源（HTML/CSS/JS）：改用 Network-First 策略（連線時永遠取得最新程式碼與樣式，離線時自動回退至快取）
   event.respondWith(
-    caches.match(event.request).then(cachedResponse => {
-      const fetchPromise = fetch(event.request).then(networkResponse => {
+    fetch(event.request)
+      .then(networkResponse => {
         if (networkResponse && networkResponse.status === 200) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then(cache => {
@@ -104,11 +104,7 @@ self.addEventListener("fetch", event => {
           });
         }
         return networkResponse;
-      }).catch(err => {
-        console.log("[Service Worker] Fetch failed, returning cache if available:", err);
-      });
-
-      return cachedResponse || fetchPromise;
-    })
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
