@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261225-v3"; // bumped: distinct THSR/TRA/MRT icons, enlarged express hub labels & network-first SW
+const CACHE_NAME = "carsharing-map-20261225-v4"; // bumped: floating landmark/street/coord omni-search bar
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -90,6 +90,11 @@ self.addEventListener("fetch", event => {
         }).catch(() => new Response("", { status: 404 }));
       })
     );
+    return;
+  }
+
+  // 非本站網域之外部 API（如地標／門牌地理編碼查詢）直接走網路，不攔截快取
+  if (url.origin !== self.location.origin) {
     return;
   }
 

@@ -165,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const markerLookup = {};
   let activeItemElement = null;
   let userLocationMarker = null;
+  let searchTargetMarker = null;
 
   // ==========================================================================
   // 3. UI Element Selectors
@@ -220,12 +221,14 @@ document.addEventListener('DOMContentLoaded', () => {
     closeSidebarBtn.addEventListener('click', closeMobileSidebar);
   }
 
-  // 支援 Escape 鍵關閉側邊欄與彈窗
+  // 支援 Escape 鍵關閉側邊欄、搜尋下拉與彈窗
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeMobileSidebar();
       const modal = document.getElementById('app-launcher-modal');
       if (modal) modal.classList.remove('active');
+      const resultsEl = document.getElementById('place-search-results');
+      if (resultsEl) resultsEl.classList.remove('open');
     }
   });
 
@@ -1279,6 +1282,535 @@ document.addEventListener('DOMContentLoaded', () => {
   launcherModal.addEventListener('click', (e) => {
     if (e.target === launcherModal) closeLauncherModal();
   });
+
+  // ==========================================================================
+  // 10. Floating Landmark / Street / Doorplate / Coordinate Omni-Search
+  // ==========================================================================
+  const placeSearchContainer = document.getElementById('map-search-container');
+  const placeSearchInput = document.getElementById('place-search-input');
+  const placeSearchClear = document.getElementById('place-search-clear');
+  const placeSearchSubmit = document.getElementById('place-search-submit');
+  const placeSearchResults = document.getElementById('place-search-results');
+  const placeSearchIcon = document.getElementById('place-search-icon');
+
+  let currentPlaceCandidates = [];
+  let activeCandidateIdx = -1;
+  let geocodeAbortCtrl = null;
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // 解析使用者直接輸入的「緯度, 經度」或「經度, 緯度」座標字串
+  function parseCoordinateQuery(q) {
+    const cleaned = q.trim().replace(/[()（）]/g, '');
+    const m = cleaned.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,，\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+    if (!m) return null;
+    let a = parseFloat(m[1]);
+    let b = parseFloat(m[2]);
+    if (isNaN(a) || isNaN(b)) return null;
+    // 自動辨識台灣經緯度順序
+    if (a >= 118 && a <= 123.5 && b >= 21 && b <= 26.5) {
+      const tmp = a; a = b; b = tmp;
+    }
+    if (a < -90 || a > 90 || b < -180 || b > 180) return null;
+    return {
+      title: `座標定位 (${a.toFixed(6)}, ${b.toFixed(6)})`,
+      subtitle: '直接跳轉至指定經緯度座標（可拖曳定位針微調）',
+      tag: '座標定位',
+      iconType: 'type-coord',
+      iconCls: 'fa-crosshairs',
+      lat: a,
+      lng: b,
+      zoom: 16
+    };
+  }
+
+  // 本地即時檢索（0ms：全台高鐵／台鐵／捷運／輕軌車站 ＋ 三大平台租車據點）
+  function searchLocalPlaces(q) {
+    const normQ = q.trim().toLowerCase().replace(/臺/g, '台');
+    if (!normQ) return [];
+    const tokens = normQ.split(/\s+/);
+
+    const transitHits = [];
+    for (let i = 0; i < metroStations.length; i++) {
+      const st = metroStations[i];
+      const hay = `${st.label || ''} ${st.name || ''} ${st.system || ''}`.toLowerCase().replace(/臺/g, '台');
+      if (tokens.every(t => hay.includes(t))) {
+        let score = st.major ? 20 : 10;
+        if ((st.label || '').toLowerCase().replace(/臺/g, '台') === normQ) score += 50;
+        else if ((st.label || '').toLowerCase().replace(/臺/g, '台').startsWith(normQ)) score += 25;
+        if (st.category === 'thsr') score += 10;
+        transitHits.push({ st, score });
+      }
+    }
+    transitHits.sort((a, b) => b.score - a.score);
+
+    const carHits = [];
+    for (let i = 0; i < allStations.length; i++) {
+      const s = allStations[i];
+      const hay = `${s.name || ''} ${s.address || ''} ${s.brand || ''}`.toLowerCase().replace(/臺/g, '台');
+      if (tokens.every(t => hay.includes(t))) {
+        const shortName = cleanStationShortName(s.name).toLowerCase().replace(/臺/g, '台');
+        let score = shortName.startsWith(normQ) ? 20 : 5;
+        carHits.push({ s, score });
+      }
+    }
+    carHits.sort((a, b) => b.score - a.score);
+
+    const results = [];
+    transitHits.slice(0, 4).forEach(({ st }) => {
+      const iconMap = {
+        thsr: { type: 'type-thsr', icon: 'fa-train', tag: '台灣高鐵' },
+        tra: { type: 'type-tra', icon: 'fa-train', tag: st.major ? '台鐵大站' : '台鐵車站' },
+        mrt: { type: 'type-mrt', icon: 'fa-train-subway', tag: st.system || '捷運站' },
+        lrt: { type: 'type-mrt', icon: 'fa-train-tram', tag: st.system || '輕軌站' }
+      };
+      const meta = iconMap[st.category] || iconMap.mrt;
+      results.push({
+        title: st.name,
+        subtitle: `${st.system || '軌道車站'}`,
+        tag: meta.tag,
+        iconType: meta.type,
+        iconCls: meta.icon,
+        lat: st.lat,
+        lng: st.lng,
+        zoom: st.category === 'thsr' ? 15 : 16
+      });
+    });
+
+    carHits.slice(0, 3).forEach(({ s }) => {
+      const brandLabel = s.brand === 'uride' ? 'URiDE' : (s.brand === 'gosmart' ? 'GoSmart' : 'iRent');
+      results.push({
+        title: s.name,
+        subtitle: s.address || `${brandLabel} 租車據點`,
+        tag: `${brandLabel} 據點`,
+        iconType: 'type-car',
+        iconCls: 'fa-car-side',
+        lat: s.lat,
+        lng: s.lng,
+        zoom: 16,
+        stationKey: `${s.brand}_${s.id}`
+      });
+    });
+
+    return results;
+  }
+
+  // 遠端台灣地標／路名／門牌地址雙引擎並行查詢（OpenStreetMap Nominatim ＋ ArcGIS 台灣門牌）
+  async function fetchRemoteTaiwanPlaces(q, signal) {
+    const trimmed = q.trim();
+    if (trimmed.length < 2) return [];
+
+    const nomUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=tw&limit=6&addressdetails=1&accept-language=zh-TW&q=${encodeURIComponent(trimmed)}`;
+    const arcUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&countryCode=TWN&maxLocations=5&outFields=Match_addr,PlaceName,Place_addr,Addr_type&SingleLine=${encodeURIComponent(trimmed)}`;
+
+    const [nomRes, arcRes] = await Promise.allSettled([
+      fetch(nomUrl, { signal }).then(r => r.ok ? r.json() : []),
+      fetch(arcUrl, { signal }).then(r => r.ok ? r.json() : { candidates: [] })
+    ]);
+
+    const remoteItems = [];
+
+    if (nomRes.status === 'fulfilled' && Array.isArray(nomRes.value)) {
+      nomRes.value.forEach(item => {
+        const lat = parseFloat(item.lat);
+        const lng = parseFloat(item.lon);
+        if (isNaN(lat) || isNaN(lng)) return;
+        const disp = String(item.display_name || '');
+        const parts = disp.split(',').map(p => p.trim()).filter(Boolean);
+        const title = item.name || parts[0] || trimmed;
+        const subtitle = parts.slice(0, 4).join(' · ');
+        const isRoad = item.category === 'highway' || item.class === 'highway';
+        remoteItems.push({
+          title: title,
+          subtitle: subtitle || disp,
+          tag: isRoad ? '道路 / 街廓' : '地標 / 地點',
+          iconType: '',
+          iconCls: isRoad ? 'fa-road' : 'fa-location-dot',
+          lat: lat,
+          lng: lng,
+          zoom: isRoad ? 16 : 16
+        });
+      });
+    }
+
+    if (arcRes.status === 'fulfilled' && arcRes.value && Array.isArray(arcRes.value.candidates)) {
+      arcRes.value.candidates.forEach(c => {
+        const loc = c.location || {};
+        const lat = parseFloat(loc.y);
+        const lng = parseFloat(loc.x);
+        if (isNaN(lat) || isNaN(lng)) return;
+        if (lat < 21.5 || lat > 26.5 || lng < 118.0 || lng > 123.0) return;
+        const attrs = c.attributes || {};
+        const placeName = String(attrs.PlaceName || '').trim();
+        const placeAddr = String(attrs.Place_addr || c.address || '').trim();
+        const title = placeName || placeAddr.split(',')[0] || trimmed;
+        remoteItems.push({
+          title: title,
+          subtitle: placeAddr || title,
+          tag: attrs.Addr_type === 'PointAddress' || attrs.Addr_type === 'StreetAddress' ? '精準門牌' : '地標 / 地址',
+          iconType: '',
+          iconCls: 'fa-map-pin',
+          lat: lat,
+          lng: lng,
+          zoom: 17
+        });
+      });
+    }
+
+    // 合併去重（65 公尺內且同名或相近結果不重複列出）
+    const deduped = [];
+    for (let i = 0; i < remoteItems.length; i++) {
+      const cand = remoteItems[i];
+      const isDup = deduped.some(ex => getDistance(ex.lat, ex.lng, cand.lat, cand.lng) < 65 && (ex.title === cand.title || cand.title.includes(ex.title) || ex.title.includes(cand.title)));
+      if (!isDup) deduped.push(cand);
+    }
+    return deduped.slice(0, 7);
+  }
+
+  function buildSearchPinPopupHtml(title, subtitle, lat, lng) {
+    const coordStr = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    const nearbyCars = [];
+    for (let i = 0; i < allStations.length; i++) {
+      const s = allStations[i];
+      if (Math.abs(s.lat - lat) > 0.006 || Math.abs(s.lng - lng) > 0.006) continue;
+      const d = getDistance(lat, lng, s.lat, s.lng);
+      if (d <= 550) nearbyCars.push({ station: s, dist: d });
+    }
+    nearbyCars.sort((a, b) => a.dist - b.dist);
+    const topCars = nearbyCars.slice(0, 4);
+
+    let nearbyHtml = '<p style="font-size: 10px; color: var(--text-muted); margin-top: 8px;">周邊 550m 內暫無觀測租車據點</p>';
+    if (topCars.length > 0) {
+      nearbyHtml = `
+        <div style="margin-top: 8px; border-top: 1px solid var(--border-light); padding-top: 6px;">
+          <strong style="color: #38bdf8; font-size: 10.5px;"><i class="fa-solid fa-car-side"></i> 周邊 550m 內最近租車點（共 ${nearbyCars.length} 站，點擊可跳轉）：</strong>
+          <ul style="list-style: none; margin-top: 4px; padding-left: 2px;">
+            ${topCars.map(item => {
+              const s = item.station;
+              const brandName = s.brand === 'uride' ? 'URiDE' : (s.brand === 'gosmart' ? 'GoSmart' : 'iRent');
+              const key = `${s.brand}_${s.id}`;
+              return `<li style="font-size: 10.5px; color: var(--text-secondary); margin-bottom: 3px; cursor: pointer;" onclick="focusCarStation('${escapeHtml(key)}')">• <strong style="color: #f8fafc; text-decoration: underline;">${brandName} [${escapeHtml(cleanStationShortName(s.name))}]</strong> &rarr; <strong>${Math.round(item.dist)}m</strong></li>`;
+            }).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+    return `
+      <div class="custom-popup-content">
+        <span class="popup-brand-badge" style="background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55);"><i class="fa-solid fa-location-crosshairs"></i> 搜尋定位點</span>
+        <h4>${escapeHtml(title)}</h4>
+        ${subtitle ? `<p><i class="fa-solid fa-location-dot"></i>${escapeHtml(subtitle)}</p>` : ''}
+        <div class="coord-copy-box">
+          <span class="coord-copy-text">${coordStr}</span>
+          <button type="button" class="copy-coord-btn" onclick="copyCoordsText('${coordStr}', this)">
+            <i class="fa-regular fa-copy"></i> 複製座標
+          </button>
+        </div>
+        <p style="font-size: 9.5px; color: var(--text-muted); margin-top: 4px;"><i class="fa-solid fa-hand-pointer"></i> 可直接拖曳綠色定位針微調精準座標</p>
+        ${nearbyHtml}
+        <div class="popup-action-btn-container" style="margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 8px; display: flex; gap: 6px;">
+          <a class="nav-btn" style="flex: 1;" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-diamond-turn-right"></i> Google 導航
+          </a>
+          <button type="button" class="nav-btn" style="flex: 0 0 auto; width: auto; padding: 8px 10px; color: #fca5a5; border-color: rgba(248, 113, 113, 0.35);" onclick="clearSearchPin()" title="移除此定位針">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  window.copyCoordsText = function(coordStr, btnEl) {
+    const done = () => {
+      if (!btnEl) return;
+      const orig = btnEl.innerHTML;
+      btnEl.innerHTML = '<i class="fa-solid fa-check"></i> 已複製！';
+      setTimeout(() => { btnEl.innerHTML = orig; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(coordStr).then(done).catch(() => {
+        prompt('請複製以下座標：', coordStr);
+      });
+    } else {
+      prompt('請複製以下座標：', coordStr);
+    }
+  };
+
+  window.clearSearchPin = function() {
+    if (searchTargetMarker) {
+      map.removeLayer(searchTargetMarker);
+      searchTargetMarker = null;
+    }
+  };
+
+  window.focusCarStation = function(stationKey) {
+    const marker = markerLookup[stationKey];
+    if (!marker) return;
+    if (!markerCluster.hasLayer(marker)) {
+      markerCluster.addLayer(marker);
+    }
+    markerCluster.zoomToShowLayer(marker, () => {
+      marker.openPopup();
+    });
+  };
+
+  function selectPlaceCandidate(cand) {
+    if (!cand) return;
+    placeSearchResults.classList.remove('open');
+    placeSearchInput.value = cand.title;
+    placeSearchClear.style.display = 'flex';
+
+    // 若點選的是現有共享租車據點，直接飛過去打開該據點彈窗，同時也在下方顯示座標
+    if (cand.stationKey && markerLookup[cand.stationKey]) {
+      window.focusCarStation(cand.stationKey);
+      return;
+    }
+
+    const targetZoom = Math.max(map.getZoom(), cand.zoom || 16);
+    map.flyTo([cand.lat, cand.lng], targetZoom, { duration: 1.0 });
+
+    const pinIcon = L.divIcon({
+      className: 'search-target-wrap',
+      html: '<div class="search-target-pin"><div class="search-target-pulse"></div><div class="search-target-core"><i class="fa-solid fa-location-dot"></i></div></div>',
+      iconSize: [32, 32],
+      iconAnchor: [16, 28],
+      popupAnchor: [0, -24]
+    });
+
+    if (searchTargetMarker) {
+      map.removeLayer(searchTargetMarker);
+    }
+
+    searchTargetMarker = L.marker([cand.lat, cand.lng], {
+      icon: pinIcon,
+      draggable: true,
+      zIndexOffset: 900
+    }).addTo(map);
+
+    searchTargetMarker.bindPopup(buildSearchPinPopupHtml(cand.title, cand.subtitle, cand.lat, cand.lng));
+    setTimeout(() => {
+      if (searchTargetMarker) searchTargetMarker.openPopup();
+    }, 350);
+
+    searchTargetMarker.on('dragend', () => {
+      const pos = searchTargetMarker.getLatLng();
+      searchTargetMarker.setPopupContent(
+        buildSearchPinPopupHtml(`${cand.title}（已微調位置）`, '拖曳自訂精準座標點', pos.lat, pos.lng)
+      );
+      searchTargetMarker.openPopup();
+    });
+  }
+
+  function renderPlaceDropdown(candidates, isLoadingRemote = false) {
+    currentPlaceCandidates = candidates;
+    activeCandidateIdx = candidates.length > 0 ? 0 : -1;
+
+    if (candidates.length === 0 && !isLoadingRemote) {
+      placeSearchResults.innerHTML = '<div class="place-search-status">找不到符合的地標、路名或座標，請嘗試加上縣市或行政區名稱</div>';
+      placeSearchResults.classList.add('open');
+      return;
+    }
+
+    let html = candidates.map((c, idx) => `
+      <div class="place-result-item${idx === activeCandidateIdx ? ' active' : ''}" data-idx="${idx}" role="option">
+        <div class="place-result-icon ${c.iconType || ''}">
+          <i class="fa-solid ${c.iconCls || 'fa-location-dot'}"></i>
+        </div>
+        <div class="place-result-body">
+          <div class="place-result-title-row">
+            <span class="place-result-title">${escapeHtml(c.title)}</span>
+            <span class="place-result-tag">${escapeHtml(c.tag)}</span>
+          </div>
+          <div class="place-result-sub">${escapeHtml(c.subtitle)}</div>
+          <div class="place-result-coords">${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}</div>
+        </div>
+      </div>
+    `).join('');
+
+    if (isLoadingRemote) {
+      html += '<div class="place-search-status"><i class="fa-solid fa-spinner fa-spin"></i> 正在搜尋全台地標、路名與門牌地址...</div>';
+    }
+
+    placeSearchResults.innerHTML = html;
+    placeSearchResults.classList.add('open');
+
+    placeSearchResults.querySelectorAll('.place-result-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const i = parseInt(el.dataset.idx, 10);
+        if (!isNaN(i) && currentPlaceCandidates[i]) {
+          selectPlaceCandidate(currentPlaceCandidates[i]);
+        }
+      });
+    });
+  }
+
+  function setSearchSpinner(loading) {
+    if (!placeSearchIcon) return;
+    placeSearchIcon.className = loading
+      ? 'fa-solid fa-spinner fa-spin map-search-leading-icon'
+      : 'fa-solid fa-magnifying-glass map-search-leading-icon';
+  }
+
+  async function runOmniSearch(immediateJumpFirst = false) {
+    const q = placeSearchInput.value.trim();
+    if (!q) {
+      placeSearchResults.classList.remove('open');
+      currentPlaceCandidates = [];
+      return;
+    }
+
+    if (geocodeAbortCtrl) geocodeAbortCtrl.abort();
+    geocodeAbortCtrl = new AbortController();
+    const signal = geocodeAbortCtrl.signal;
+
+    const coordHit = parseCoordinateQuery(q);
+    if (coordHit) {
+      setSearchSpinner(false);
+      if (immediateJumpFirst) {
+        selectPlaceCandidate(coordHit);
+      } else {
+        renderPlaceDropdown([coordHit], false);
+      }
+      return;
+    }
+
+    const localHits = searchLocalPlaces(q);
+    if (q.length >= 2) {
+      setSearchSpinner(true);
+      if (!immediateJumpFirst) {
+        renderPlaceDropdown(localHits, true);
+      }
+      try {
+        const remoteHits = await fetchRemoteTaiwanPlaces(q, signal);
+        if (signal.aborted) return;
+        setSearchSpinner(false);
+
+        // 合併本地車站／據點與遠端地標／路名／門牌，若輸入明確地標路名而本地無完全相符則讓遠端或高分項排前面
+        const combined = [...localHits];
+        remoteHits.forEach(rh => {
+          const dup = combined.some(ex => getDistance(ex.lat, ex.lng, rh.lat, rh.lng) < 50 && ex.title === rh.title);
+          if (!dup) combined.push(rh);
+        });
+
+        if (immediateJumpFirst && combined.length > 0) {
+          selectPlaceCandidate(combined[0]);
+        } else {
+          renderPlaceDropdown(combined, false);
+        }
+      } catch (err) {
+        if (signal.aborted) return;
+        setSearchSpinner(false);
+        if (immediateJumpFirst && localHits.length > 0) {
+          selectPlaceCandidate(localHits[0]);
+        } else {
+          renderPlaceDropdown(localHits, false);
+        }
+      }
+    } else {
+      setSearchSpinner(false);
+      if (immediateJumpFirst && localHits.length > 0) {
+        selectPlaceCandidate(localHits[0]);
+      } else {
+        renderPlaceDropdown(localHits, false);
+      }
+    }
+  }
+
+  const debouncedOmniSearch = debounce(() => runOmniSearch(false), 300);
+
+  if (placeSearchInput) {
+    // 防止在地圖浮動搜尋框滑動或雙擊時誤觸 Leaflet 地圖縮放拖曳
+    if (placeSearchContainer && window.L && L.DomEvent) {
+      L.DomEvent.disableClickPropagation(placeSearchContainer);
+      L.DomEvent.disableScrollPropagation(placeSearchContainer);
+    }
+
+    placeSearchInput.addEventListener('input', () => {
+      const hasVal = placeSearchInput.value.trim().length > 0;
+      placeSearchClear.style.display = hasVal ? 'flex' : 'none';
+      if (!hasVal) {
+        if (geocodeAbortCtrl) geocodeAbortCtrl.abort();
+        setSearchSpinner(false);
+        placeSearchResults.classList.remove('open');
+        currentPlaceCandidates = [];
+        return;
+      }
+      // 先 0ms 顯示本地車站／座標結果，再由 300ms debounce 觸發全台地標路名查詢
+      const coordHit = parseCoordinateQuery(placeSearchInput.value);
+      if (coordHit) {
+        renderPlaceDropdown([coordHit], false);
+        return;
+      }
+      const localPreview = searchLocalPlaces(placeSearchInput.value);
+      if (localPreview.length > 0) {
+        renderPlaceDropdown(localPreview, placeSearchInput.value.trim().length >= 2);
+      }
+      debouncedOmniSearch();
+    });
+
+    placeSearchInput.addEventListener('focus', () => {
+      if (currentPlaceCandidates.length > 0 && placeSearchInput.value.trim().length > 0) {
+        placeSearchResults.classList.add('open');
+      }
+    });
+
+    placeSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' && currentPlaceCandidates.length > 0) {
+        e.preventDefault();
+        activeCandidateIdx = (activeCandidateIdx + 1) % currentPlaceCandidates.length;
+        placeSearchResults.querySelectorAll('.place-result-item').forEach((el, i) => {
+          el.classList.toggle('active', i === activeCandidateIdx);
+          if (i === activeCandidateIdx) el.scrollIntoView({ block: 'nearest' });
+        });
+      } else if (e.key === 'ArrowUp' && currentPlaceCandidates.length > 0) {
+        e.preventDefault();
+        activeCandidateIdx = (activeCandidateIdx - 1 + currentPlaceCandidates.length) % currentPlaceCandidates.length;
+        placeSearchResults.querySelectorAll('.place-result-item').forEach((el, i) => {
+          el.classList.toggle('active', i === activeCandidateIdx);
+          if (i === activeCandidateIdx) el.scrollIntoView({ block: 'nearest' });
+        });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (placeSearchResults.classList.contains('open') && activeCandidateIdx >= 0 && currentPlaceCandidates[activeCandidateIdx]) {
+          selectPlaceCandidate(currentPlaceCandidates[activeCandidateIdx]);
+        } else {
+          runOmniSearch(true);
+        }
+      }
+    });
+
+    placeSearchClear.addEventListener('click', () => {
+      placeSearchInput.value = '';
+      placeSearchClear.style.display = 'none';
+      if (geocodeAbortCtrl) geocodeAbortCtrl.abort();
+      setSearchSpinner(false);
+      placeSearchResults.classList.remove('open');
+      currentPlaceCandidates = [];
+      placeSearchInput.focus();
+    });
+
+    placeSearchSubmit.addEventListener('click', () => {
+      if (placeSearchResults.classList.contains('open') && activeCandidateIdx >= 0 && currentPlaceCandidates[activeCandidateIdx]) {
+        selectPlaceCandidate(currentPlaceCandidates[activeCandidateIdx]);
+      } else {
+        runOmniSearch(true);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (placeSearchContainer && !placeSearchContainer.contains(e.target)) {
+        placeSearchResults.classList.remove('open');
+      }
+    });
+  }
 
   // Run fetching data
   loadAllData();

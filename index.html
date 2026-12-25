@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="lib/MarkerCluster.Default.css" />
   
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="app.css?v=20261225v3">
+  <link rel="stylesheet" href="app.css?v=20261225v4">
 </head>
 <body>
   
@@ -182,6 +182,27 @@
       <button id="menu-toggle-btn" class="menu-toggle-btn" title="開啟篩選與搜尋面板" aria-label="開啟篩選與搜尋面板">
         <i class="fa-solid fa-bars"></i>
       </button>
+
+      <!-- Floating Landmark / Street / Coordinate Omni-Search Bar -->
+      <div id="map-search-container" class="map-search-container glass-panel">
+        <div class="map-search-input-wrap">
+          <i id="place-search-icon" class="fa-solid fa-magnifying-glass map-search-leading-icon"></i>
+          <input
+            type="text"
+            id="place-search-input"
+            placeholder="搜尋地標、路名、門牌、車站或輸入座標..."
+            autocomplete="off"
+            aria-label="搜尋地標、路名、門牌、車站或座標"
+          >
+          <button id="place-search-clear" class="map-search-clear-btn" title="清除搜尋" aria-label="清除搜尋">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <button id="place-search-submit" class="map-search-go-btn" title="立即搜尋定位" aria-label="立即搜尋定位">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div id="place-search-results" class="place-search-results" role="listbox"></div>
+      </div>
       
       <!-- Quick Zoom Controls (Floating) -->
       <div class="map-overlay-controls glass-panel">
@@ -245,6 +266,6 @@
   <script src="lib/leaflet.markercluster.js"></script>
   
   <!-- Application JS -->
-  <script src="app.js?v=20261225v3"></script>
+  <script src="app.js?v=20261225v4"></script>
 </body>
 </html>

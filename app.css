@@ -1381,6 +1381,314 @@ body {
 }
 
 /* ==========================================================================
+   Floating Map Landmark / Street / Coordinate Omni-Search Bar
+   ========================================================================== */
+.map-search-container {
+  position: absolute;
+  top: 15px;
+  left: 73px;
+  width: min(400px, calc(100vw - 185px));
+  z-index: 1000;
+  border-radius: 12px;
+  background: rgba(15, 20, 32, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+  overflow: visible;
+}
+
+.map-search-input-wrap {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 8px 0 14px;
+  gap: 8px;
+}
+
+.map-search-leading-icon {
+  color: #38bdf8;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+#place-search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+#place-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.map-search-clear-btn {
+  display: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: var(--transition-smooth);
+}
+
+.map-search-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.map-search-go-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(37, 99, 235, 0.35));
+  color: #7dd3fc;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: var(--transition-smooth);
+}
+
+.map-search-go-btn:hover {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+}
+
+.place-search-results {
+  display: none;
+  max-height: min(62vh, 420px);
+  overflow-y: auto;
+  border-top: 1px solid var(--border-light);
+  background: rgba(13, 18, 28, 0.97);
+  border-radius: 0 0 12px 12px;
+  padding: 6px;
+}
+
+.place-search-results.open {
+  display: block;
+}
+
+.place-result-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.place-result-item:hover,
+.place-result-item.active {
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.place-result-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.place-result-icon.type-coord {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+.place-result-icon.type-thsr {
+  background: rgba(234, 88, 12, 0.28);
+  border-color: rgba(249, 115, 22, 0.65);
+  color: #fdba74;
+}
+.place-result-icon.type-tra {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: rgba(96, 165, 250, 0.65);
+  color: #93c5fd;
+}
+.place-result-icon.type-mrt {
+  background: rgba(2, 132, 199, 0.28);
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #7dd3fc;
+}
+.place-result-icon.type-car {
+  background: rgba(234, 179, 8, 0.22);
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #fde047;
+}
+
+.place-result-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.place-result-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.place-result-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.place-result-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.place-result-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.place-result-coords {
+  font-family: 'Outfit', monospace;
+  font-size: 10px;
+  color: #38bdf8;
+  margin-top: 2px;
+}
+
+.place-search-status {
+  padding: 12px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Search Target Draggable Pin Marker */
+.search-target-wrap {
+  background: transparent !important;
+  border: none !important;
+}
+
+.search-target-pin {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+
+.search-target-pin:active {
+  cursor: grabbing;
+}
+
+.search-target-core {
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: linear-gradient(135deg, #10b981, #0284c7);
+  border: 2.2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8), 0 0 14px rgba(16, 185, 129, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.search-target-core i {
+  transform: rotate(45deg);
+  color: #ffffff;
+  font-size: 11px;
+}
+
+.search-target-pulse {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.35);
+  animation: markerRipple 1.6s infinite ease-out;
+  z-index: 1;
+}
+
+.coord-copy-box {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.coord-copy-text {
+  font-family: 'Outfit', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6ee7b7;
+  user-select: all;
+}
+
+.copy-coord-btn {
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.22);
+  color: #a7f3d0;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition-smooth);
+}
+
+.copy-coord-btn:hover {
+  background: #10b981;
+  color: #052e16;
+}
+
+@media (max-width: 768px) {
+  .map-search-container {
+    width: calc(100vw - 88px);
+  }
+}
+
+/* ==========================================================================
    PWA App Launcher Modal (Action Sheet)
    ========================================================================== */
 .modal-overlay {
