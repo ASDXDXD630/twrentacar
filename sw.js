@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261225-v5"; // bumped: GIS-grade coastline & street-grid roadside operating zones
+const CACHE_NAME = "carsharing-map-20261225-v6"; // bumped: differentiate GoSmart Taipei/NewTaipei core roadside zones vs iRent
 const STATIC_ASSETS = [
   "./",
   "./index.html",

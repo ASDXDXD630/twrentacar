@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="lib/MarkerCluster.Default.css" />
   
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="app.css?v=20261225v5">
+  <link rel="stylesheet" href="app.css?v=20261225v6">
 </head>
 <body>
   
@@ -101,7 +101,7 @@
             <span class="custom-checkbox">
               <i class="fa-solid fa-check"></i>
             </span>
-            <span class="brand-name">格上 GoSmart（雙北桃隨還邊界）</span>
+            <span class="brand-name">格上 GoSmart（雙北指定路邊區）</span>
             <span class="dot-badge gosmart-color"></span>
           </label>
 
@@ -139,10 +139,10 @@
         <div class="data-source-note">
           <p><i class="fa-solid fa-circle-info"></i> <strong>資料口徑與圖層說明</strong></p>
           <ul>
-            <li><strong>隨還邊界：</strong>橘區＝iRent＋格上雙平台路邊隨還（雙北桃都會街廓）；紅區＝iRent 獨佔路邊隨還（基竹／台中／台南高雄）；暗區＝山林或非路邊隨還區（實際可還車格請以官方 App 為準）</li>
+            <li><strong>隨還邊界：</strong>橘區＝雙平台皆可路邊隨還（北市核心 8 區＋新北核心區）；紅區＝iRent 獨佔路邊隨還（士林北投內湖文山、淡水三峽鶯歌、基桃竹、台中、台南高雄）</li>
             <li><strong>URiDE：</strong>同步官網恣意租還公開 API（標有「限時」者於打烊時段 App 會隱藏）</li>
-            <li><strong>iRent：</strong>據點為和雲官網清單；取消勾選格上可單獨檢視 iRent 完整隨還區</li>
-            <li><strong>GoSmart：</strong>於基／竹／宜／中屬指定調度場異站租還；取消勾選 iRent 可單獨檢視格上隨還區</li>
+            <li><strong>iRent：</strong>據點為和雲官網清單；取消勾選格上可單獨顯示 iRent 完整隨還區</li>
+            <li><strong>GoSmart：</strong>共享車站點 API 需登入授權故未公開，桃基竹宜中僅限 P 點合作場異站還車；取消勾選 iRent 可單獨顯示格上雙北路邊範圍</li>
             <li><strong>軌道圖層：</strong>橘＝高鐵、藍＝台鐵、彩色＝雙北／桃／中／高捷運與輕軌</li>
           </ul>
         </div>
@@ -267,6 +267,6 @@
   <script src="lib/leaflet.markercluster.js"></script>
   
   <!-- Application JS -->
-  <script src="app.js?v=20261225v5"></script>
+  <script src="app.js?v=20261225v6"></script>
 </body>
 </html>
