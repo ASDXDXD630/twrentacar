@@ -57,7 +57,7 @@ jobs:
           sw = pathlib.Path("sw.js").read_text(encoding="utf-8")
           today = datetime.date.today().strftime("%Y%m%d")
           new_sw = re.sub(
-              r"carsharing-map-[0-9-]+",
+              r"carsharing-map-[v0-9-]+",
               f"carsharing-map-{today}",
               sw
           )

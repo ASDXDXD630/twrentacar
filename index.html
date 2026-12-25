@@ -124,14 +124,25 @@
             <span class="brand-name" style="color: var(--color-nearby); font-weight: 600;"><i class="fa-solid fa-circle-nodes" style="margin-right: 4px;"></i>200m 他牌交會點</span>
             <span class="dot-badge nearby-color"></span>
           </label>
+
+          <!-- Taiwan Rail & Transit Toggle -->
+          <label class="brand-toggle transit-toggle" style="border-color: rgba(56, 189, 248, 0.38);">
+            <input type="checkbox" id="toggle-transit" checked>
+            <span class="custom-checkbox">
+              <i class="fa-solid fa-check"></i>
+            </span>
+            <span class="brand-name" style="color: #38bdf8; font-weight: 600;"><i class="fa-solid fa-train-subway" style="margin-right: 4px;"></i>全台高鐵 / 台鐵 / 捷運站</span>
+            <span class="dot-badge transit-color"></span>
+          </label>
         </div>
 
         <div class="data-source-note">
-          <p><i class="fa-solid fa-circle-info"></i> <strong>資料口徑說明</strong></p>
+          <p><i class="fa-solid fa-circle-info"></i> <strong>資料口徑與圖層說明</strong></p>
           <ul>
-            <li><strong>URiDE：</strong>同步官網最新恣意租還公開 API</li>
+            <li><strong>URiDE：</strong>同步官網恣意租還公開 API（標有「限時」者於打烊時段 App 會隱藏）</li>
             <li><strong>iRent：</strong>來源為和雲官網汽車據點清單，實際可借車格請以 App 為準</li>
             <li><strong>GoSmart：</strong>已移除非共享車門市與舊手動點，待補入共享車來源</li>
+            <li><strong>軌道圖層：</strong>橘＝高鐵、藍＝台鐵、彩色＝雙北／桃／中／高捷運與輕軌</li>
           </ul>
         </div>
       </section>

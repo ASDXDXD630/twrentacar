@@ -321,6 +321,7 @@ body {
 .gosmart-color { color: var(--color-gosmart); background-color: var(--color-gosmart); }
 .irent-color { color: var(--color-irent); background-color: var(--color-irent); }
 .nearby-color { color: var(--color-nearby); background-color: var(--color-nearby); }
+.transit-color { color: #38bdf8; background-color: #38bdf8; }
 
 /* Toggle Checked States */
 .brand-toggle input:checked + .custom-checkbox {
@@ -342,6 +343,10 @@ body {
 .nearby-toggle input:checked + .custom-checkbox {
   background-color: var(--color-nearby);
   box-shadow: 0 0 8px var(--color-nearby-glow);
+}
+.transit-toggle input:checked + .custom-checkbox {
+  background-color: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
 }
 
 .brand-toggle input:checked + .custom-checkbox i {
@@ -584,6 +589,32 @@ body {
   color: var(--color-nearby);
   border: 1px solid rgba(217, 70, 239, 0.4);
   box-shadow: 0 0 6px var(--color-nearby-glow);
+}
+
+.brand-badge.hours-warn {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  text-transform: none;
+}
+
+.popup-hours-alert {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fcd34d;
+  font-size: 10.5px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.popup-hours-alert span {
+  color: var(--text-secondary);
+  font-size: 10px;
 }
 
 .station-item-address {
@@ -972,28 +1003,137 @@ body {
 }
 
 /* ==========================================================================
-   Metro Station Markers Styles (Subway Icon, Non-Interactive)
+   Google Maps-Style Taiwan Rail & Transit Markers (THSR / TRA / MRT / LRT)
    ========================================================================== */
-.metro-station-marker {
-  position: absolute !important;
-  pointer-events: none !important;
+.transit-marker-wrap {
+  background: transparent !important;
+  border: none !important;
 }
 
-.metro-icon-mrt {
-  font-size: 11px !important;
-  color: #0284c7 !important; /* Sky Blue MRT Theme color */
-  text-shadow: 0 0 3px rgba(2, 132, 199, 0.4);
-  background-color: #ffffff;
-  border-radius: 50%;
-  padding: 2px;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
-  display: flex !important;
+.transit-pin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  border: 1px solid #e0e0e0;
-  pointer-events: none !important;
+}
+
+.transit-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background-color: var(--transit-color, #0284c7);
+  border: 1.8px solid #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  transition: transform 0.15s ease;
+}
+
+.transit-pin:hover .transit-badge {
+  transform: scale(1.18);
+}
+
+.transit-thsr .transit-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.75), 0 0 10px rgba(234, 88, 12, 0.6);
+  font-size: 11px;
+}
+
+.transit-tra.is-major .transit-badge {
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(37, 99, 235, 0.45);
+}
+
+.transit-label {
+  display: none;
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: 'Inter', 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.2px;
+  background: rgba(15, 23, 42, 0.84);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.transit-thsr .transit-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(28, 16, 8, 0.88);
+  color: #ffedd5;
+  border: 1px solid rgba(249, 115, 22, 0.8);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.transit-tra .transit-label {
+  background: rgba(12, 22, 46, 0.86);
+  color: #dbeafe;
+  border: 1px solid rgba(59, 130, 246, 0.7);
+}
+
+/* 依縮放層級自動顯示站名標籤（仿 Google Maps 分級顯示，避免低倍率文字重疊） */
+/* zoom >= 9：顯示全台 12 座高鐵站名 */
+#map:not([data-zoom="7"]):not([data-zoom="8"]) .transit-thsr .transit-label {
+  display: inline-block;
+}
+
+/* zoom >= 11：顯示台鐵特等／一等主要大站站名 */
+#map[data-zoom="11"] .transit-tra.is-major .transit-label,
+#map[data-zoom="12"] .transit-tra.is-major .transit-label,
+#map[data-zoom="12"] .transit-mrt.is-major .transit-label,
+#map[data-zoom="12"] .transit-lrt.is-major .transit-label {
+  display: inline-block;
+}
+
+/* zoom >= 13：顯示視窗內所有高鐵、台鐵、捷運、輕軌完整站名 */
+#map[data-zoom="13"] .transit-label,
+#map[data-zoom="14"] .transit-label,
+#map[data-zoom="15"] .transit-label,
+#map[data-zoom="16"] .transit-label,
+#map[data-zoom="17"] .transit-label,
+#map[data-zoom="18"] .transit-label {
+  display: inline-block;
+}
+
+.popup-brand-badge.transit-thsr-badge {
+  background: rgba(234, 88, 12, 0.25);
+  color: #fdba74;
+  border: 1px solid rgba(249, 115, 22, 0.55);
+}
+.popup-brand-badge.transit-tra-badge {
+  background: rgba(29, 78, 216, 0.28);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.55);
+}
+.popup-brand-badge.transit-mrt-badge {
+  background: rgba(2, 132, 199, 0.28);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+}
+.popup-brand-badge.transit-lrt-badge {
+  background: rgba(13, 148, 136, 0.28);
+  color: #5eead4;
+  border: 1px solid rgba(45, 212, 191, 0.55);
 }
 
 /* ==========================================================================

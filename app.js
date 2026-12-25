@@ -128,16 +128,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!map.hasLayer(layers.nearby)) map.addLayer(layers.nearby);
       }
 
-      // 3. 管理捷運圖層 (只在 zoom >= 12 才顯示，減少低倍率時的效能損耗)
-      if (zoom < 12) {
-        if (map.hasLayer(layers.metro)) map.removeLayer(layers.metro);
-      } else {
-        if (!map.hasLayer(layers.metro)) map.addLayer(layers.metro);
-      }
+      // 3. 管理全台軌道運輸路網與車站（高鐵 / 台鐵 / 捷運 / 輕軌分級與視窗裁切）
+      updateTransitViewport();
     });
   }
 
   map.on('zoomend', handleZoomLevels);
+  map.on('moveend', () => {
+    requestAnimationFrame(updateTransitViewport);
+  });
 
   // ==========================================================================
   // 2. Application State
@@ -151,12 +150,16 @@ document.addEventListener('DOMContentLoaded', () => {
   let zoneData = { iRentOnly: [], GoSmartOnly: [], Overlap: [] };
   let nearbyLinesData = []; // Line geometries for stations within 200m (capped to 3 closest)
   
-  // Map Layer Groups (zones and metro are always active)
+  // Map Layer Groups
   const layers = {
-    zones: L.layerGroup().addTo(map),  // Outer dark mask + boundaries
-    metro: L.layerGroup().addTo(map),  // Taipei Metro Lines + Stations
-    nearby: L.layerGroup().addTo(map)  // Dash lines between close stations
+    zones: L.layerGroup().addTo(map),        // Outer dark mask + boundaries
+    transitLines: L.layerGroup().addTo(map), // Taiwan THSR, TRA, MRT & LRT route lines
+    metro: L.layerGroup().addTo(map),        // Taiwan THSR, TRA, MRT & LRT station markers
+    nearby: L.layerGroup().addTo(map)        // Dash lines between close stations
   };
+
+  let transitLineGroups = { thsr: [], tra: [], mrt: [] };
+  let transitStationEntries = [];
 
   // Lookup table for markers interaction
   const markerLookup = {};
@@ -176,6 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggleGoSmart = document.getElementById('toggle-gosmart');
   const toggleiRent = document.getElementById('toggle-irent');
   const toggleNearby = document.getElementById('toggle-nearby');
+  const toggleTransit = document.getElementById('toggle-transit');
 
   // Stats Elements
   const statTotal = document.getElementById('stat-total');
@@ -470,12 +474,132 @@ document.addEventListener('DOMContentLoaded', () => {
       .trim();
   }
 
+  function extractLimitedHours(station) {
+    const text = `${station.name || ''} ${station.address || ''}`;
+    const m = text.match(/([0-2]?\d:[0-5]\d\s*[~～\-－]\s*[0-2]?\d:[0-5]\d)/);
+    if (!m) return null;
+    const norm = m[1].replace(/\s+/g, '').replace(/[～－-]/g, '~');
+    if (norm === '00:00~23:59' || norm === '00:00~24:00' || norm === '0:00~23:59' || norm === '0:00~24:00') {
+      return null;
+    }
+    return norm;
+  }
+
+  function buildTransitPopupHtml(st) {
+    const badgeMap = {
+      thsr: { cls: 'transit-thsr-badge', text: '台灣高鐵' },
+      tra: { cls: 'transit-tra-badge', text: '台鐵車站' },
+      mrt: { cls: 'transit-mrt-badge', text: st.system || '捷運車站' },
+      lrt: { cls: 'transit-lrt-badge', text: st.system || '輕軌車站' }
+    };
+    const b = badgeMap[st.category] || badgeMap.mrt;
+
+    // 動態搜尋 500m 內最近的共享租車據點（前 3 筆）
+    const nearbyCars = [];
+    for (let i = 0; i < allStations.length; i++) {
+      const s = allStations[i];
+      if (Math.abs(s.lat - st.lat) > 0.0055 || Math.abs(s.lng - st.lng) > 0.0055) continue;
+      const d = getDistance(st.lat, st.lng, s.lat, s.lng);
+      if (d <= 500) nearbyCars.push({ station: s, dist: d });
+    }
+    nearbyCars.sort((a, b) => a.dist - b.dist);
+    const topCars = nearbyCars.slice(0, 3);
+
+    let carsHtml = '<p style="font-size: 10px; color: var(--text-muted); margin-top: 8px;">500 公尺內暫無觀測租車據點</p>';
+    if (topCars.length > 0) {
+      carsHtml = `
+        <div style="margin-top: 8px; border-top: 1px solid var(--border-light); padding-top: 6px;">
+          <strong style="color: #38bdf8; font-size: 10.5px;"><i class="fa-solid fa-car-side"></i> 出站 500m 內租車據點（共 ${nearbyCars.length} 站）：</strong>
+          <ul style="list-style: none; margin-top: 4px; padding-left: 2px;">
+            ${topCars.map(item => {
+              const brandName = item.station.brand === 'uride' ? 'URiDE' : (item.station.brand === 'gosmart' ? 'GoSmart' : 'iRent');
+              return `<li style="font-size: 10px; color: var(--text-secondary); margin-bottom: 2px;">• <strong>${brandName}</strong> [${cleanStationShortName(item.station.name)}] &rarr; <strong>${Math.round(item.dist)}m</strong></li>`;
+            }).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lng}`;
+    return `
+      <div class="custom-popup-content">
+        <span class="popup-brand-badge ${b.cls}">${b.text}</span>
+        <h4>${st.name}</h4>
+        <p><i class="fa-solid fa-compass"></i>${st.lat.toFixed(5)}, ${st.lng.toFixed(5)}</p>
+        ${carsHtml}
+        <div class="popup-action-btn-container" style="margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 8px;">
+          <a class="nav-btn" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-diamond-turn-right"></i> Google Maps 導航至車站
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateTransitViewport() {
+    const zoom = Math.round(map.getZoom());
+    if (mapEl) {
+      mapEl.dataset.zoom = String(zoom);
+    }
+
+    const enabled = !toggleTransit || toggleTransit.checked;
+    if (!enabled) {
+      layers.transitLines.clearLayers();
+      layers.metro.clearLayers();
+      return;
+    }
+
+    // 1. 依縮放層級控制高鐵 / 台鐵 / 捷運輕軌路線顯隱
+    const syncLineGroup = (arr, shouldShow) => {
+      for (let i = 0; i < arr.length; i++) {
+        const poly = arr[i];
+        const has = layers.transitLines.hasLayer(poly);
+        if (shouldShow && !has) layers.transitLines.addLayer(poly);
+        else if (!shouldShow && has) layers.transitLines.removeLayer(poly);
+      }
+    };
+    syncLineGroup(transitLineGroups.thsr, zoom >= 8);
+    syncLineGroup(transitLineGroups.tra, zoom >= 9);
+    syncLineGroup(transitLineGroups.mrt, zoom >= 10);
+
+    // 2. 依縮放層級與目前螢幕視窗範圍（Viewport Culling）動態掛載車站標記，維持 60fps
+    if (zoom < 8) {
+      layers.metro.clearLayers();
+      return;
+    }
+
+    const bounds = map.getBounds().pad(0.25);
+    for (let i = 0; i < transitStationEntries.length; i++) {
+      const entry = transitStationEntries[i];
+      const st = entry.st;
+      let tierPass = false;
+      if (st.category === 'thsr') {
+        tierPass = zoom >= 8;
+      } else if (st.category === 'tra') {
+        tierPass = st.major ? zoom >= 10 : zoom >= 12;
+      } else {
+        tierPass = st.major ? zoom >= 11 : zoom >= 12;
+      }
+
+      const shouldShow = tierPass && bounds.contains([st.lat, st.lng]);
+      const has = layers.metro.hasLayer(entry.marker);
+      if (shouldShow && !has) {
+        layers.metro.addLayer(entry.marker);
+      } else if (!shouldShow && has) {
+        layers.metro.removeLayer(entry.marker);
+      }
+    }
+  }
+
   function initMapElements() {
     // Clear existing layer groups & clusters
     layers.zones.clearLayers();
+    layers.transitLines.clearLayers();
     layers.metro.clearLayers();
     layers.nearby.clearLayers();
     markerCluster.clearLayers();
+    transitLineGroups = { thsr: [], tra: [], mrt: [] };
+    transitStationEntries = [];
 
     // A. Render Outer Dark Mask (Dimming non-operating areas)
     // Outer big box covering Taiwan & surroundings (enforce Clockwise winding)
@@ -545,24 +669,62 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // B. Draw Taipei Metro Routes (Lines)
+    // B. Build Taiwan Rail & Transit Route Lines (THSR / TRA / MRT / LRT)
     metroLines.forEach(line => {
-      L.polyline(line.coords, {
+      const cat = line.category || 'mrt';
+      let weight = 3.5;
+      let opacity = 0.82;
+      let dashArray = null;
+      if (cat === 'thsr') {
+        weight = 3.2;
+        opacity = 0.9;
+      } else if (cat === 'tra') {
+        weight = 2.0;
+        opacity = 0.68;
+        dashArray = '6, 4';
+      }
+      const poly = L.polyline(line.coords, {
         color: line.color,
-        weight: 3.5,
-        opacity: 0.72,
-        className: 'metro-route-line',
+        weight: weight,
+        opacity: opacity,
+        dashArray: dashArray,
+        className: `metro-route-line transit-line-${cat}`,
         interactive: false
-      }).addTo(layers.metro);
+      });
+      if (cat === 'thsr') transitLineGroups.thsr.push(poly);
+      else if (cat === 'tra') transitLineGroups.tra.push(poly);
+      else transitLineGroups.mrt.push(poly);
     });
 
-    // C. Draw Taipei Metro Stations (Nodes)
+    // C. Build Taiwan Rail & Transit Station Markers (Viewport-Culled Google Maps Style)
     metroStations.forEach(st => {
-      L.marker([st.lat, st.lng], { 
-        icon: SHARED_ICONS.metro,
-        interactive: false
-      }).addTo(layers.metro);
+      const cat = st.category || 'mrt';
+      const isThsr = cat === 'thsr';
+      const isMajor = Boolean(st.major);
+      const size = isThsr ? 22 : (cat === 'tra' && isMajor ? 20 : 18);
+      const anchor = size / 2;
+      const iconCls = cat === 'lrt' ? 'fa-train-tram' : (cat === 'mrt' ? 'fa-train-subway' : 'fa-train');
+      const labelText = st.label || st.name;
+
+      const divIcon = L.divIcon({
+        className: 'transit-marker-wrap',
+        html: `<div class="transit-pin transit-${cat}${isMajor ? ' is-major' : ''}">` +
+              `<span class="transit-badge" style="--transit-color:${st.color || '#0284c7'}"><i class="fa-solid ${iconCls}"></i></span>` +
+              `<span class="transit-label">${labelText}</span>` +
+              `</div>`,
+        iconSize: [size, size],
+        iconAnchor: [anchor, anchor]
+      });
+
+      const zOffset = isThsr ? -80 : (cat === 'tra' ? -120 : -160);
+      const marker = L.marker([st.lat, st.lng], {
+        icon: divIcon,
+        zIndexOffset: zOffset
+      }).bindPopup(() => buildTransitPopupHtml(st));
+
+      transitStationEntries.push({ st, marker });
     });
+    updateTransitViewport();
 
     // D. Draw Dash Polylines for Nearby Stations
     drawNearbyLines();
@@ -595,6 +757,11 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       }
 
+      const limitedHours = extractLimitedHours(s);
+      const hoursAlertHtml = limitedHours
+        ? `<div class="popup-hours-alert"><strong><i class="fa-regular fa-clock"></i> 限時開放：${limitedHours}</strong><span>非 24 小時場站；跨越打烊時段於官方 App 中會自動隱藏無法借還</span></div>`
+        : '';
+
       const sourceNoteHtml = s.brand === 'irent'
         ? '<p class="popup-source-note"><i class="fa-solid fa-circle-info"></i> 官網據點資料，實際可借車輛請以 App 為準</p>'
         : '';
@@ -608,6 +775,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <h4>${s.name}</h4>
           <p><i class="fa-solid fa-location-dot"></i>${s.address || '無詳細地址資料'}</p>
           <p><i class="fa-solid fa-compass"></i>${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</p>
+          ${hoursAlertHtml}
           ${sourceNoteHtml}
           ${nearbyInfoHtml}
           <div class="popup-action-btn-container" style="margin-top: 12px; border-top: 1px solid var(--border-light); padding-top: 10px; display: flex; gap: 8px;">
@@ -788,6 +956,10 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (station.brand === 'irent') {
       badgesHtml = '<span class="brand-badge irent">iRent</span>';
     }
+    const limitedHours = extractLimitedHours(station);
+    if (limitedHours) {
+      badgesHtml += ` <span class="brand-badge hours-warn" title="非24小時開放，打烊時段官方App會自動隱藏"><i class="fa-regular fa-clock"></i> ${limitedHours}</span>`;
+    }
     if (station.isNearby) {
       badgesHtml += ` <span class="brand-badge nearby" title="200公尺內有他牌據點"><i class="fa-solid fa-arrows-left-right"></i> 交會</span>`;
     }
@@ -835,6 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
   toggleGoSmart.addEventListener('change', updateStationVisibility);
   toggleiRent.addEventListener('change', updateStationVisibility);
   toggleNearby.addEventListener('change', updateStationVisibility);
+  if (toggleTransit) toggleTransit.addEventListener('change', updateTransitViewport);
 
   // Search input events — debounce 200ms 防止每個按鍵都重建 DOM 列表
   const debouncedRenderList = debounce(renderStationsList, 200);

@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261225"; // bumped: update stations (2026-12-25: URiDE +15, iRent +4/~2)
+const CACHE_NAME = "carsharing-map-20261225-v2"; // bumped: Taiwan-wide THSR/TRA/MRT/LRT layer & limited-hours badge
 const STATIC_ASSETS = [
   "./",
   "./index.html",
