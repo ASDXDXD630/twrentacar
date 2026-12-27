@@ -124,43 +124,181 @@ IRENT_REGION_IDS = {
     ],
 }
 
-# 格上 GoSmart 路邊租還（隨租隨還）雙北指定營業範圍基底（OSM relation ID）
-# 依據格上官網 /smart2go 規範：
-#   「亮色區為雙北路邊服務範圍，限停放於臺北市、新北市營業範圍內的路邊公有停車格；
-#    非營業範圍（如桃園、基隆、新竹、宜蘭、台中）還車需停放格上合作停車場（APP標示藍綠色P點）」
-# - 臺北市：官方公告開放路邊租還之 8 個核心行政區（松山、中山、大安、信義、中正 ＋ 大同、萬華、南港），
-#   不含士林、北投、內湖、文山（此 4 區在路邊公有車格隨還屬於 iRent 獨佔區，與 iRent 明顯區隔）。
-# - 新北市：核心都會路邊營運區（板橋、永和、中和、三重、蘆洲、新莊、土城、新店核心市區、汐止核心市區、
-#   五股／泰山緊鄰新莊蘆洲平地街廓、林口新市鎮核心），不含淡水、八里、樹林、鶯歌、三峽、深坑、瑞芳、三芝。
-GOSMART_FLAT_IDS = {
-    2822030, 2822029, 2881029, 2783061, 2782528,
-    2783510, 2783511, 2869399, 2869400,
-}
+# 格上 GoSmart 路邊租還（隨租隨還）雙北營業範圍街道級精準多邊形
+# 依據官方 GoSmart App「【異站租還】還車範圍」實機擷取之雙北青色路邊公有停車格邊界（共 8 個獨立街廓區塊）：
+# 1. 臺北市核心區：
+#    - 北界：民族西路 → 民族東路 → 建國北路 → 民權東路三～四段（嚴格排除臺北松山機場、大直、圓山、士林、北投）
+#            → 塔悠路 → 松河街／環東大道南側東延至南港經貿園區北側（嚴格排除內湖全區）。
+#    - 西界：淡水河／新店溪東岸（大同、萬華、中正至公館）。
+#    - 東南／南界：公館 → 基隆路四段／三段／二段高架道路（臥龍街東南側與福州山在界外）→ 信義路五段南側（台北101、松勤街在內，
+#                  吳興街山側與四獸山在外）→ 松德路 → 忠孝東路五～七段南側至南港展覽館（嚴格排除舊莊山區與文山全區）。
+# 2. 蘆洲＋三重東岸區塊：二重疏洪道東岸堤防（疏洪東路）以東至淡水河西岸（二重疏洪道本身為空白分隔帶）。
+# 3. 新莊區塊：新北大道二～四段以南（排除五股、泰山北側）、二重疏洪道西岸（含湯城園區）與大漢溪以北，西至輔大／貴子路／下新莊丹鳳（迴龍東側）。
+# 4. 樹林火車站核心小區塊：樹林車站周邊核心街廓（中山路／博愛街／保安街／鎮前街／中華路北段獨立斜長方框）。
+# 5. 板橋＋永和＋中和平地＋土城核心走廊區塊：大漢溪東岸涵蓋板橋市區、永和全區、中和平地（南至南勢角興南路北側）、土城海山～永寧金城路與中央路走廊。
+# 6. 新店核心市區區塊：景美溪以南涵蓋大坪林 → 七張 → 寶橋路／寶中路 → 十四張／央北重劃區 → 新店市區北新路／中正路 → 碧潭東岸青潭北側（排除安坑）。
+# 7a & 7b. 汐止兩塊獨立小區塊：社后中興路／福德一二路商圈小框 ＋ 汐科（東科）～汐止車站大同路／新台五路商圈小框。
+# 8. 林口新市鎮（新北市境內）區塊：國道1號林口交流道以北（嚴格限於新北市林口區文化一～北路／忠孝路／仁愛路核心街廓，不跨入桃園龜山）。
 
-GOSMART_NORTH_IDS = [
-    # 臺北市官方開放路邊隨還 8 核心區（排除士林 2905066、北投 2905064、內湖 2905065、文山 2881105）
-    2822030,  # 大同區
-    2822029,  # 中山區
-    2881029,  # 松山區
-    2783061,  # 中正區
-    2782528,  # 萬華區
-    2869465,  # 大安區
-    2881027,  # 信義區
-    2881028,  # 南港區
-    # 新北市核心都會路邊開放區（排除桃園全境及新北外圍淡水/八里/樹林/鶯歌/三峽/深坑/瑞芳/三芝）
-    2783510,  # 板橋區
-    2783511,  # 永和區
-    2869399,  # 三重區
-    2869400,  # 蘆洲區
-    2783060,  # 中和區
-    2878927,  # 新莊區
-    2783614,  # 土城區
-    2782461,  # 新店區（後續裁切排除新店溪西岸安坑外圍區，保留大坪林/七張/央北/新店市區核心）
-    1297097,  # 汐止區（核心市區）
-    2878925,  # 五股區（洲子洋/市區平地）
-    2878929,  # 泰山區（十八甲/明志平地）
-    2878928,  # 林口區（新市鎮台地核心，裁切排除龜山/桃園跨界）
-]
+def build_gosmart_street_geom(dist_geoms: dict[int, Polygon | MultiPolygon], irent_geom) -> Polygon | MultiPolygon:
+    def clip_with_districts(poly_lonlat: list[tuple[float, float]], dist_ids: list[int], close_r: float = 0.0007):
+        raw_poly = make_valid(Polygon(poly_lonlat))
+        parts = [dist_geoms[i] for i in dist_ids if i in dist_geoms]
+        if not parts:
+            return raw_poly
+        d_union = make_valid(unary_union(parts).buffer(close_r, resolution=4).buffer(-close_r, resolution=4))
+        return make_valid(raw_poly.intersection(d_union))
+
+    # 1. 臺北市核心區（大同、中山、松山、中正、萬華、大安、信義、南港之街道級裁切）
+    tpe_core_ids = [2822030, 2822029, 2881029, 2783061, 2782528, 2869465, 2881027, 2881028]
+    tpe_core_box = [
+        (121.4850, 25.0686),
+        (121.5200, 25.0686),  # 民族西路 → 民族東路
+        (121.5370, 25.0686),  # 民族東路／建國北路口
+        (121.5370, 25.0623),  # 沿建國北路南下至民權東路三段口
+        (121.5525, 25.0623),  # 民權東路三～四段（松山機場南緣，排除松山機場！）
+        (121.5642, 25.0623),  # 民權東路四段／塔悠路口
+        (121.5668, 25.0562),  # 塔悠路南下
+        (121.5738, 25.0515),  # 塔悠路／八德路四段／饒河街口（松河街起點）
+        (121.5825, 25.0522),  # 基隆河南岸／環東大道南側
+        (121.5945, 25.0558),  # 南港重陽路北側河岸
+        (121.6085, 25.0598),  # 南港經貿園區北側
+        (121.6192, 25.0602),  # 南港展覽館東北角
+        (121.6195, 25.0542),  # 南港展覽館／研究院路一段北段
+        (121.6130, 25.0518),  # 忠孝東路七段南側
+        (121.6010, 25.0485),  # 忠孝東路六段／昆陽南側（排除舊莊山區）
+        (121.5865, 25.0432),  # 後山埤／忠孝東路五段南側
+        (121.5815, 25.0402),  # 春光公園／林口街南側
+        (121.5762, 25.0355),  # 松德路／信義路六段北側（排除象山／四獸山）
+        (121.5712, 25.0305),  # 松仁路／莊敬路（排除吳興街東南山麓）
+        (121.5645, 25.0298),  # 台北101／信義路五段／松勤街南側
+        (121.5580, 25.0298),  # 信義路四段／基隆路二段口
+        (121.5542, 25.0260),  # 基隆路二段／和平東路三段口（六張犁北側）
+        (121.5462, 25.0190),  # 基隆路三段高架（排除臥龍街東南側與福州山）
+        (121.5378, 25.0128),  # 基隆路四段／公館圓環
+        (121.5310, 25.0098),  # 公館水源路河岸
+        (121.4850, 25.0120),
+    ]
+    p_tpe = clip_with_districts(tpe_core_box, tpe_core_ids)
+
+    # 2. 蘆洲＋三重東岸區塊（二重疏洪道東岸疏洪東路以東）
+    luzhou_sanchong_box = [
+        (121.4635, 25.1030),
+        (121.4598, 25.0920),
+        (121.4612, 25.0815),
+        (121.4692, 25.0718),
+        (121.4748, 25.0608),
+        (121.4808, 25.0498),
+        (121.4868, 25.0435),
+        (121.5200, 25.0435),
+        (121.5200, 25.1050),
+    ]
+    p_lzs = clip_with_districts(luzhou_sanchong_box, [2869400, 2869399])
+
+    # 3. 新莊區塊（新北大道以南、二重疏洪道西岸湯城至下新莊丹鳳，含貴子路交界，排除五股與泰山北段）
+    xinzhuang_box = [
+        (121.4372, 25.0628),
+        (121.4520, 25.0630),
+        (121.4660, 25.0630),
+        (121.4682, 25.0540),
+        (121.4718, 25.0468),
+        (121.4600, 25.0365),
+        (121.4480, 25.0260),
+        (121.4345, 25.0125),
+        (121.4255, 25.0045),
+        (121.4185, 25.0075),
+        (121.4188, 25.0175),
+        (121.4125, 25.0215),
+        (121.4150, 25.0285),
+        (121.4235, 25.0375),
+        (121.4368, 25.0465),
+    ]
+    p_xz = clip_with_districts(xinzhuang_box, [2878927, 2878929])
+
+    # 4. 樹林火車站核心小區塊（獨立斜長方框）
+    shulin_box = [
+        (121.4282, 25.0012),
+        (121.4338, 24.9965),
+        (121.4206, 24.9838),
+        (121.4142, 24.9885),
+    ]
+    p_sl = clip_with_districts(shulin_box, [2790384])
+
+    # 5. 板橋＋永和＋中和平地＋土城核心走廊區塊
+    bq_zy_tc_box = [
+        (121.4820, 25.0410),
+        (121.4580, 25.0330),
+        (121.4480, 25.0225),
+        (121.4445, 25.0080),
+        (121.4375, 24.9875),
+        (121.4305, 24.9715),
+        (121.4348, 24.9655),
+        (121.4475, 24.9720),
+        (121.4635, 24.9805),
+        (121.4785, 24.9858),
+        (121.4950, 24.9862),
+        (121.5065, 24.9852),
+        (121.5150, 24.9825),
+        (121.5285, 24.9895),
+        (121.5330, 25.0080),
+        (121.5220, 25.0240),
+        (121.4950, 25.0390),
+    ]
+    p_bzt = clip_with_districts(bq_zy_tc_box, [2783510, 2783511, 2783060, 2783614])
+
+    # 6. 新店核心市區區塊（大坪林～七張～寶橋／寶中～央北／十四張～新店市區～碧潭東岸，排除安坑）
+    xindian_box = [
+        (121.5345, 24.9895),
+        (121.5438, 24.9878),
+        (121.5492, 24.9815),
+        (121.5472, 24.9750),
+        (121.5442, 24.9665),
+        (121.5415, 24.9565),
+        (121.5388, 24.9522),
+        (121.5355, 24.9535),
+        (121.5332, 24.9665),
+        (121.5248, 24.9760),
+        (121.5268, 24.9840),
+    ]
+    p_xd = clip_with_districts(xindian_box, [2782461])
+
+    # 7a & 7b. 汐止社后小框 ＋ 汐科～汐止車站小框
+    xizhi_shehou_box = [
+        (121.6275, 25.0640),
+        (121.6318, 25.0725),
+        (121.6392, 25.0705),
+        (121.6378, 25.0628),
+        (121.6320, 25.0622),
+    ]
+    xizhi_xike_box = [
+        (121.6442, 25.0608),
+        (121.6495, 25.0652),
+        (121.6590, 25.0685),
+        (121.6665, 25.0748),
+        (121.6725, 25.0722),
+        (121.6675, 25.0655),
+        (121.6565, 25.0622),
+        (121.6485, 25.0592),
+    ]
+    p_xz1 = clip_with_districts(xizhi_shehou_box, [1297097])
+    p_xz2 = clip_with_districts(xizhi_xike_box, [1297097])
+
+    # 8. 林口新市鎮（新北市境內）區塊（國道1號林口交流道以北，不跨入桃園龜山）
+    linkou_box = [
+        (121.3545, 25.0672),
+        (121.3550, 25.0722),
+        (121.3742, 25.0865),
+        (121.3835, 25.0792),
+        (121.3962, 25.0795),
+        (121.3962, 25.0752),
+        (121.3825, 25.0752),
+        (121.3688, 25.0672),
+    ]
+    p_lk = clip_with_districts(linkou_box, [2878928])
+
+    raw_gs = make_valid(unary_union([p_tpe, p_lzs, p_xz, p_sl, p_bzt, p_xd, p_xz1, p_xz2, p_lk]))
+    clipped_gs = make_valid(raw_gs.intersection(irent_geom))
+    return make_valid(unary_union(extract_polygons(clipped_gs, min_area=0.000040)))
 
 
 def fetch_overpass(query: str, cache_dir: Path | None, cache_filename: str) -> dict:
@@ -403,12 +541,12 @@ def classify_region_label(poly: Polygon, prefix: str) -> str:
     return f"{prefix} ({area_name})"
 
 
-def geom_to_zone_entries(geom, color: str, prefix: str, tol: float = 0.00036) -> list[dict]:
+def geom_to_zone_entries(geom, color: str, prefix: str, tol: float = 0.00032, min_area: float = 0.000040) -> list[dict]:
     if geom is None or geom.is_empty:
         return []
     simplified = make_valid(geom.simplify(tol, preserve_topology=True))
     snapped = make_valid(set_precision(simplified, grid_size=0.0001))
-    polys = sorted(extract_polygons(snapped, min_area=0.00012), key=lambda p: -p.area)
+    polys = sorted(extract_polygons(snapped, min_area=min_area), key=lambda p: -p.area)
     entries = []
     for poly in polys:
         ext = ring_to_latlng(poly.exterior.coords)
@@ -430,7 +568,7 @@ def geom_to_zone_entries(geom, color: str, prefix: str, tol: float = 0.00036) ->
     return entries
 
 
-def geom_to_mask_rings(geom, tol: float = 0.00036) -> list[list[list[float]]]:
+def geom_to_mask_rings(geom, tol: float = 0.00032, min_area: float = 0.000040) -> list[list[list[float]]]:
     """
     將互不重疊的聯集 MultiPolygon 轉為 evenodd 暗色遮罩環清單：
     - 外環 (exterior) 使遮罩由暗翻亮（營運區挖空）
@@ -442,7 +580,7 @@ def geom_to_mask_rings(geom, tol: float = 0.00036) -> list[list[list[float]]]:
     simplified = make_valid(geom.simplify(tol, preserve_topology=True))
     snapped = make_valid(set_precision(simplified, grid_size=0.0001))
     rings: list[list[list[float]]] = []
-    for poly in sorted(extract_polygons(snapped, min_area=0.00012), key=lambda p: -p.area):
+    for poly in sorted(extract_polygons(snapped, min_area=min_area), key=lambda p: -p.area):
         ext = ring_to_latlng(poly.exterior.coords)
         if len(ext) >= 3:
             rings.append(ext)
@@ -580,29 +718,9 @@ def main():
 
     irent_geom = make_valid(unary_union(irent_regions))
 
-    # 格上 GoSmart 路邊租還營運區：嚴格限於雙北指定開放行政區之核心都會街廓
-    # （排除桃園全境、台北士林/北投/內湖/文山、新北淡水/八里/樹林/鶯歌/三峽/深坑/瑞芳，並排除新店安坑西側山麓）
-    gosmart_domain_parts = []
-    ankang_cutout = Polygon([
-        (121.470, 24.910),
-        (121.524, 24.910),
-        (121.524, 24.978),
-        (121.470, 24.978),
-    ])
-    for gid in GOSMART_NORTH_IDS:
-        if gid not in dist_geoms:
-            continue
-        dg = dist_geoms[gid]
-        if gid == 2782461:  # 新店區僅保留新店溪東岸核心市區（大坪林／七張／新店市區），排除安坑外圍
-            dg = make_valid(dg.difference(ankang_cutout))
-        gosmart_domain_parts.append(dg)
-
-    gosmart_domain_closed = make_valid(
-        unary_union(gosmart_domain_parts).buffer(0.0007, resolution=4).buffer(-0.0007, resolution=4)
-    )
-    gosmart_geom = make_valid(
-        unary_union(extract_polygons(irent_geom.intersection(gosmart_domain_closed), min_area=0.00025))
-    )
+    # 格上 GoSmart 路邊租還營運區：精準對齊官方 App「【異站租還】還車範圍」實機擷取之雙北 8 大街道級區塊
+    gosmart_geom = build_gosmart_street_geom(dist_geoms, irent_geom)
+    print(f"   GoSmart [雙北街道級路邊範圍] 獨立區塊數: {len(extract_polygons(gosmart_geom))}")
 
     print("4. 執行嚴格布林拓撲分解 (Union / Intersection / Difference) ...")
     total_union = make_valid(unary_union([irent_geom, gosmart_geom]))
@@ -610,12 +728,12 @@ def main():
     irent_only_geom = make_valid(irent_geom.difference(gosmart_geom))
     gosmart_only_geom = make_valid(gosmart_geom.difference(irent_geom))
 
-    # 清除布林差集在行政區交界可能產生的極微小邊角碎屑 (< 0.00018 deg² ~ 2.0 km²)
-    overlap_clean = make_valid(unary_union(extract_polygons(overlap_geom, min_area=0.00018)))
-    irent_only_clean = make_valid(unary_union(extract_polygons(irent_only_geom, min_area=0.00018)))
-    gosmart_only_clean = make_valid(unary_union(extract_polygons(gosmart_only_geom, min_area=0.00018)))
+    # 保留汐止社后 (~0.85 km²)、樹林車站 (~1.75 km²) 等獨立合法小框，同時清除 < 0.000040 deg² 邊角碎屑
+    overlap_clean = make_valid(unary_union(extract_polygons(overlap_geom, min_area=0.000040)))
+    irent_only_clean = make_valid(unary_union(extract_polygons(irent_only_geom, min_area=0.000040)))
+    gosmart_only_clean = make_valid(unary_union(extract_polygons(gosmart_only_geom, min_area=0.000040)))
 
-    tol = 0.00036  # 約 38 公尺精度，兼顧街廓細節與輕量檔案體積
+    tol = 0.00032  # 約 34 公尺精度，完整保留民權東路／建國北路／基隆路街道轉折與輕量檔案體積
     output = {
         "updatedAt": time.strftime("%Y-%m-%d"),
         "majorZoneCount": 3,
@@ -681,11 +799,26 @@ def main():
         print(f"[Warn] 共有 {failed} 項地標檢查未達預期，請檢視參數！", file=sys.stderr)
         sys.exit(1)
 
-    # 驗證 iRent 與格上 GoSmart 路邊租還差異化邊界（確保兩平台範圍真實區隔、絕不混同）
+    # 驗證 iRent 與格上 GoSmart 路邊租還差異化街道級邊界（對齊官方 App 實機青色框）
     diff_checks = [
-        ("台北信義計畫區 (雙平台重疊)", True, True, 25.0339, 121.5645),
+        ("台北信義計畫區台北101 (雙平台重疊)", True, True, 25.0339, 121.5645),
+        ("台北大安敦化南路和平東路口 (雙平台重疊)", True, True, 25.0262, 121.5488),
+        ("台北松山機場跑道區 (僅 iRent 路邊，格上不含!)", True, False, 25.0694, 121.5525),
+        ("台北大安臥龍街東南側 (僅 iRent 路邊，格上以基隆路為界!)", True, False, 25.0195, 121.5495),
+        ("台北中山大直美麗華 (僅 iRent 路邊，格上為P點停車場!)", True, False, 25.0825, 121.5605),
         ("新北板橋車站 (雙平台重疊)", True, True, 25.0142, 121.4637),
-        ("新北林口新市鎮新北市境內 (雙平台重疊)", True, True, 25.0755, 121.3680),
+        ("新北三重正義北路 (雙平台重疊)", True, True, 25.0660, 121.4970),
+        ("新北新莊中港路市區 (雙平台重疊)", True, True, 25.0507, 121.4519),
+        ("新北二重疏洪道中央 (格上路邊排除分隔帶)", True, False, 25.0610, 121.4700),
+        ("新北五股洲子洋市區 (僅 iRent 路邊，格上不含!)", True, False, 25.0910, 121.4480),
+        ("新北泰山明志北段市區 (僅 iRent 路邊，格上不含!)", True, False, 25.0580, 121.4310),
+        ("新北樹林火車站核心框 (雙平台重疊!)", True, True, 24.9913, 121.4244),
+        ("新北新店七張北新路核心 (雙平台重疊)", True, True, 24.9755, 121.5410),
+        ("新北新店安坑安康路 (僅 iRent 路邊，格上不含!)", True, False, 24.9615, 121.5120),
+        ("新北汐止社后中興路小框 (雙平台重疊!)", True, True, 25.0668, 121.6335),
+        ("新北汐止汐科至汐止車站小框 (雙平台重疊!)", True, True, 25.0680, 121.6615),
+        ("新北林口三井新市鎮新北市境內 (雙平台重疊)", True, True, 25.0708, 121.3653),
+        ("桃園龜山長庚公九站桃園境內 (僅 iRent 路邊，格上為P點!)", True, False, 25.0554, 121.3681),
         ("台北內湖科學園區 (僅 iRent 路邊，格上不含!)", True, False, 25.0805, 121.5750),
         ("台北士林天母市區 (僅 iRent 路邊，格上不含!)", True, False, 25.1110, 121.5290),
         ("台北北投石牌市區 (僅 iRent 路邊，格上不含!)", True, False, 25.1145, 121.5155),

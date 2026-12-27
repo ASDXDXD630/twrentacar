@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261225-v6"; // bumped: differentiate GoSmart Taipei/NewTaipei core roadside zones vs iRent
+const CACHE_NAME = "carsharing-map-20261227-v1"; // bumped: 97 GoSmart App-verified stations + street-level GoSmart dual-Taipei roadside polygons
 const STATIC_ASSETS = [
   "./",
   "./index.html",
