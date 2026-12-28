@@ -1,4 +1,4 @@
-const CACHE_NAME = "carsharing-map-20261227-v1"; // bumped: 97 GoSmart App-verified stations + street-level GoSmart dual-Taipei roadside polygons
+const CACHE_NAME = "carsharing-map-20261228"; // bumped: 97 GoSmart App-verified stations + street-level GoSmart dual-Taipei roadside polygons
 const STATIC_ASSETS = [
   "./",
   "./index.html",
